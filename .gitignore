@@ -1,0 +1,45 @@
+# Xcode user state
+xcuserdata/
+*.xcuserstate
+*.xcuserdatad/
+*.xcscmblueprint
+*.xccheckout
+
+# Build output
+DerivedData/
+build/
+.build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Local signing (your Team ID lives here, never in git)
+Config/Local.xcconfig
+
+# Secrets / env (this project has none, keep it that way)
+.env
+.env.*
+*.p12
+*.mobileprovision
+*.cer
+*.pem
+*.key
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Tooling scratch
+tools/.venv/
+tools/.cache/
+__pycache__/
+
+# Impeccable runtime dirs (config + surfaces are committed)
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/config.local.json
+
+# Local Claude Code permissions (machine-specific)
+.claude/settings.local.json

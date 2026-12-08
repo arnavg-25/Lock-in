@@ -1,0 +1,13 @@
+// Signing for Deadbolt.
+//
+// Your Apple Team ID never goes in git. Put it in Config/Local.xcconfig
+// (gitignored), one line:
+//
+//     DEVELOPMENT_TEAM = ABCDE12345
+//
+// Find the ID in Xcode > Settings > Accounts > (your Apple ID) > Personal Team,
+// or let Xcode pick it once in Signing & Capabilities, then move the value here
+// and revert the project file change.
+
+DEVELOPMENT_TEAM =
+#include? "Local.xcconfig"
