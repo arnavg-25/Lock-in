@@ -13,7 +13,7 @@ final class Course {
     @Relationship(deleteRule: .nullify, inverse: \Session.course)
     var sessions: [Session] = []
 
-    init(name: String, colorToken: String = "copper", createdAt: Date = .now) {
+    init(name: String, colorToken: String = "verdigris", createdAt: Date = .now) {
         self.id = UUID()
         self.name = name
         self.colorToken = colorToken

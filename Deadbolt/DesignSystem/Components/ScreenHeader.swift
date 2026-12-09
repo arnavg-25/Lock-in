@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Deadbolt's own top bar: copper chevron, engraved Bodoni title, hairline rule.
+/// Deadbolt's own top bar: verdigris chevron, engraved Bodoni title, hairline rule.
 ///
 /// Replaces the system navigation bar, whose iOS 26+ back button is a frosted
 /// glass bubble (the spec bans glass as decoration). The system edge-swipe

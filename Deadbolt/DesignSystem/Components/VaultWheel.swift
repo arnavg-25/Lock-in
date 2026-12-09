@@ -75,7 +75,7 @@ struct VaultWheel: View, Animatable {
             bolt.rotate(by: .radians(a))
             let rect = CGRect(x: boltIn, y: -boltW / 2, width: boltLen, height: boltW)
             let path = Path(rect)
-            bolt.fill(path, with: .color(boltT >= 1 ? Theme.copper : Theme.borderStrong))
+            bolt.fill(path, with: .color(boltT >= 1 ? Theme.verdigris : Theme.borderStrong))
             bolt.stroke(path, with: .color(Theme.recess), lineWidth: lw)
         }
 
@@ -95,21 +95,21 @@ struct VaultWheel: View, Animatable {
         pointer.addLine(to: CGPoint(x: c.x - R * 0.035, y: c.y - R * 0.70))
         pointer.addLine(to: CGPoint(x: c.x + R * 0.035, y: c.y - R * 0.70))
         pointer.closeSubpath()
-        ctx.fill(pointer, with: .color(Theme.copper))
+        ctx.fill(pointer, with: .color(Theme.verdigris))
 
         // 7. The handwheel (rotates).
         let rim = R * 0.42
-        ctx.stroke(circle(c, rim), with: .color(Theme.copper), lineWidth: lw * 2.6)
-        ctx.stroke(circle(c, rim - lw * 2.6), with: .color(Theme.copperDeep), lineWidth: lw * 0.8)
+        ctx.stroke(circle(c, rim), with: .color(Theme.verdigris), lineWidth: lw * 2.6)
+        ctx.stroke(circle(c, rim - lw * 2.6), with: .color(Theme.verdigrisDeep), lineWidth: lw * 0.8)
         for i in 0..<5 {
             let a = theta + Double(i) / 5 * 2 * .pi
             var spoke = Path()
             spoke.move(to: point(c, R * 0.12, a))
             spoke.addLine(to: point(c, R * 0.52, a))
-            ctx.stroke(spoke, with: .color(Theme.copper), style: StrokeStyle(lineWidth: lw * 3, lineCap: .butt))
+            ctx.stroke(spoke, with: .color(Theme.verdigris), style: StrokeStyle(lineWidth: lw * 3, lineCap: .butt))
             let knob = circle(point(c, R * 0.53, a), R * 0.05)
-            ctx.fill(knob, with: .color(Theme.copper))
-            ctx.stroke(knob, with: .color(Theme.copperDeep), lineWidth: lw)
+            ctx.fill(knob, with: .color(Theme.verdigris))
+            ctx.stroke(knob, with: .color(Theme.verdigrisDeep), lineWidth: lw)
         }
         // Rim notch so the spin reads even with symmetric spokes.
         let notch = circle(point(c, rim, theta + .pi / 5), R * 0.028)
@@ -117,8 +117,8 @@ struct VaultWheel: View, Animatable {
 
         // Hub.
         ctx.fill(circle(c, R * 0.14), with: .color(Theme.recess))
-        ctx.stroke(circle(c, R * 0.14), with: .color(Theme.copper), lineWidth: lw * 2)
-        ctx.fill(circle(c, R * 0.07), with: .color(Theme.copper))
+        ctx.stroke(circle(c, R * 0.14), with: .color(Theme.verdigris), lineWidth: lw * 2)
+        ctx.fill(circle(c, R * 0.07), with: .color(Theme.verdigris))
         var slot = Path()
         slot.move(to: point(c, R * 0.05, theta))
         slot.addLine(to: point(c, R * 0.05, theta + .pi))

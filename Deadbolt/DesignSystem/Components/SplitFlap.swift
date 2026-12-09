@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A mechanical split-flap readout in copper on black.
+/// A mechanical split-flap readout in verdigris on black.
 ///
 /// Each character sits in its own cell. When a character changes, the old
 /// top leaf falls forward and the new bottom leaf lands: two halves, one hinge.
@@ -184,7 +184,7 @@ private struct Leaf: View {
         let h = size.height
         Text(String(character))
             .font(.dbCounter(size: h * 0.74))
-            .foregroundStyle(Theme.copper)
+            .foregroundStyle(Theme.verdigris)
             .frame(width: size.width, height: h)
             .background(
                 // Top leaf catches a touch more light than the bottom.
@@ -210,8 +210,8 @@ private struct SeparatorPlate: View {
     var body: some View {
         VStack(spacing: cellHeight * 0.2) {
             if character == ":" {
-                Rectangle().fill(Theme.copper).frame(width: cellHeight * 0.09, height: cellHeight * 0.09)
-                Rectangle().fill(Theme.copper).frame(width: cellHeight * 0.09, height: cellHeight * 0.09)
+                Rectangle().fill(Theme.verdigris).frame(width: cellHeight * 0.09, height: cellHeight * 0.09)
+                Rectangle().fill(Theme.verdigris).frame(width: cellHeight * 0.09, height: cellHeight * 0.09)
             }
         }
         .frame(width: cellHeight * 0.28, height: cellHeight)

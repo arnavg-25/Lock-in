@@ -151,7 +151,7 @@ private struct LockedPanel: View {
     private func breaks(available: Int, next: Int?) -> some View {
         VStack(spacing: Theme.Space.s) {
             HStack(spacing: Theme.Space.xs) {
-                IconView(icon: .cards, size: 18, color: available > 0 ? Theme.copper : Theme.textSecondary)
+                IconView(icon: .cards, size: 18, color: available > 0 ? Theme.verdigris : Theme.textSecondary)
                 Text("Breaks available: ")
                     .font(.dbBody)
                     .foregroundStyle(Theme.textPrimary)

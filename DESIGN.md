@@ -8,8 +8,8 @@ colors:
   bottle-green-deep: "#18302A"
   steel: "#5B636B"
   steel-light: "#A9AEB3"
-  copper: "#D98A55"
-  copper-deep: "#9A5A30"
+  verdigris: "#7FBFAE"
+  verdigris-deep: "#356A5D"
   paper: "#EFE6D2"
   ink: "#1B1B1B"
   ink-faded: "#55504A"
@@ -62,7 +62,7 @@ spacing:
   xxl: "48pt"
 components:
   plate-primary:
-    backgroundColor: "{colors.copper}"
+    backgroundColor: "{colors.verdigris}"
     textColor: "{colors.ink}"
     rounded: "{rounded.plate}"
     height: "56pt min"
@@ -86,7 +86,7 @@ components:
     rounded: "{rounded.tight}"
   flap-cell:
     backgroundColor: "{colors.bottle-green}"
-    textColor: "{colors.copper}"
+    textColor: "{colors.verdigris}"
     rounded: "{rounded.cell}"
 ---
 
@@ -94,19 +94,19 @@ components:
 
 ## Overview
 
-**A bank vault after hours.** Deadbolt locks a student's phone for a study block, and its interface is the vault they lock it in: vault-black walls, banker's bottle-green fittings, polished copper hardware, and paper (deposit slips and index cards) that carries everything the student writes. The mechanism is always physical: you drop a slip into a night-depository chute to start, a vault door throws its bolts, split-flap digits count down.
+**A bank vault after hours.** Deadbolt locks a student's phone for a study block, and its interface is the vault they lock it in: vault-black walls, banker's bottle-green fittings, polished verdigris hardware, and paper (deposit slips and index cards) that carries everything the student writes. The mechanism is always physical: you drop a slip into a night-depository chute to start, a vault door throws its bolts, split-flap digits count down.
 
 It is strict on purpose and never cute. Depth comes from **light on material** (a lit top edge, plate thickness, paper casting a soft shadow on steel), never from outline boxes or offset slabs. Motion runs on one vertical axis: things drop in, the view descends into the vault, and rises back out.
 
 Key characteristics:
-- One copper plate is the largest colour field on a screen; everything else is black, green and paper.
+- One verdigris plate is the largest colour field on a screen; everything else is black, green and paper.
 - Paper is where the user's own words live; metal is where the app's machinery lives.
 - Numbers are always mono; the engraved serif is reserved for the wordmark, titles and words cast into metal.
 
 ## Colors
 
 ### Primary
-- **Copper** (`#D98A55`): the one hardware accent. Chute plate, primary plate button, wordmark, flap digits, the vault wheel's handwheel. `copper-deep` (`#9A5A30`) is its thickness edge, screw heads and the rule on a slip.
+- **Verdigris** (`#7FBFAE`): the one hardware accent. Chute plate, primary plate button, wordmark, flap digits, the vault wheel's handwheel. `verdigris-deep` (`#356A5D`) is its thickness edge, screw heads and the rule on a slip.
 
 ### Secondary
 - **Bottle green** (`#1E3A2F`): fittings and panels: flap leaves, the vault door face, secondary plates. `bottle-green-deep` is the shadowed lower flap leaf.
@@ -120,7 +120,7 @@ Key characteristics:
 - **Locked red** `#E5484D`, **unlocked green** `#3FB27F`. Always paired with a word or icon, never colour alone.
 
 ### Named Rules
-- **The One Plate Rule.** At most one copper plate per screen, and it is the primary action.
+- **The One Plate Rule.** At most one verdigris plate per screen, and it is the primary action.
 - **Paper Is the User's.** Anything the user typed or chose sits on paper; the app never prints its own chrome on paper.
 - Every text pair is unit-tested for contrast (`Contrast.textPairs`, `Contrast.uiPairs`).
 
@@ -140,7 +140,7 @@ Key characteristics:
 
 ## Elevation & Depth
 
-- **Plates:** 1pt lit top edge (white 32% on copper, 9% on green) + 3pt thickness in the deep tone below. Pressing sinks the plate onto its thickness.
+- **Plates:** 1pt lit top edge (white 32% on verdigris, 9% on green) + 3pt thickness in the deep tone below. Pressing sinks the plate onto its thickness.
 - **Paper:** contact shadow (black 35%, r1 y1) + soft cast shadow (black 55%, r14 y10).
 - **Wells:** pit-coloured, with a darker upper wall.
 - No offset hard shadows, no outline-box borders, no glass, no gradients.
@@ -152,20 +152,20 @@ Machined, nearly square: plates 6pt continuous corners, flap cells 3pt, paper 2p
 ## Components
 
 ### Plate buttons (`.plate`, `.plate(.secondary)`, `.plate(.danger)`)
-Copper / green / red plates, min height 56pt, haptic on press, sink 3pt when pressed. Disabled: pit fill, no edge.
+Verdigris / green / red plates, min height 56pt, haptic on press, sink 3pt when pressed. Disabled: pit fill, no edge.
 
 ### Deposit slip
-Paper form: "Deposit slip" label, copper-deep rule, course menu (fill-in font), four minute boxes (25/45/60/90; selected = inked black), and a line stating the breaks it earns. Tilted -1.5° at rest; leans with the drag.
+Paper form: "Deposit slip" label, verdigris-deep rule, course menu (fill-in font), four minute boxes (25/45/60/90; selected = inked black), and a line stating the breaks it earns. Tilted -1.5° at rest; leans with the drag.
 
 ### Night-depository chute (signature)
-Copper plate with four screws, engraved "NIGHT DEPOSITORY", a pit-black mouth whose lip warms toward paper as a slip approaches, and "Drag the slip in, or tap to drop". It is a real button (VoiceOver: "Drop the slip. Bolt <course> for <n> minutes."). Drop sequence: slip squares up over the slot (0.3s, ease-out) → is pulled in, clipped at the mouth's centre line (0.42s, accelerating) → plate thuds → the view descends into the vault (0.8s ease-in-out).
+Verdigris plate with four screws, engraved "NIGHT DEPOSITORY", a pit-black mouth whose lip warms toward paper as a slip approaches, and "Drag the slip in, or tap to drop". It is a real button (VoiceOver: "Drop the slip. Bolt <course> for <n> minutes."). Drop sequence: slip squares up over the slot (0.3s, ease-out) → is pulled in, clipped at the mouth's centre line (0.42s, accelerating) → plate thuds → the view descends into the vault (0.8s ease-in-out).
 
 ### Vault door + split-flap countdown
-The door bolts (0.95s, clunk haptic + sound), steps back to 128pt, and copper-on-green split-flap digits cascade to the remaining time.
+The door bolts (0.95s, clunk haptic + sound), steps back to 128pt, and verdigris-on-green split-flap digits cascade to the remaining time.
 
 ### Session stage (lock in → locked → result)
 One stage below Home, so the vault door carries through every step:
-- **Lock in:** the door is open. Engraved title "Lock in", the copper instruction "Triple-click the side button, then tap Start.", and a paper setup card that is open the first time. "Take the slip back" is pinned at the bottom.
+- **Lock in:** the door is open. Engraved title "Lock in", the verdigris instruction "Triple-click the side button, then tap Start.", and a paper setup card that is open the first time. "Take the slip back" is pinned at the bottom.
 - **Locked:** the door bolts (clunk), steps back to 112pt, and the flaps cascade. Below: the course, "Bolted. See you in N.", then in the bottom third "Breaks available: N" and the only control, a "Take a break" plate (disabled at 0, with "Next break in mm:ss").
 - **Result:** a state label with an icon (green "Vault open" or red "Broken"), an engraved one-liner, a plain summary line, and a "Back to the slip" plate. Rising back to Home issues a fresh slip from above.
 
@@ -176,7 +176,7 @@ Holding the chute plate for 1.2 s drops the slip. Twelve haptic steps escalate, 
 Paper with red header rule, blue ruling, grain, seeded ±1.5° tilt and the paper shadow.
 
 ### Line icons
-Custom 24-grid line icons, one stroke weight, square caps; copper on dark by default.
+Custom 24-grid line icons, one stroke weight, square caps; verdigris on dark by default.
 
 ## Do's and Don'ts
 
@@ -190,5 +190,5 @@ Custom 24-grid line icons, one stroke weight, square caps; copper on dark by def
 - Don't add outline-box borders or offset hard shadows to fake depth.
 - Don't put a kicker/eyebrow label above a heading.
 - Don't use a typewriter or "technical" mono for prose; mono is only for measurements.
-- Don't add a second copper plate or an end-early control to a bolted session.
+- Don't add a second verdigris plate or an end-early control to a bolted session.
 - Don't use glass, gradients, SF Symbols in chrome, or emoji icons.

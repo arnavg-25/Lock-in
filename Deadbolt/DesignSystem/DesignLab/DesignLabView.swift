@@ -241,7 +241,7 @@ private struct IconDemo: View {
 private struct TypeDemo: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.m) {
-            Text("Keymaster").font(.dbDisplay).foregroundStyle(Theme.copper)
+            Text("Keymaster").font(.dbDisplay).foregroundStyle(Theme.verdigris)
             Text("The vault is closed.").font(.dbTitle).foregroundStyle(Theme.textPrimary)
             Text("Your feed can wait.").font(.dbHeading).foregroundStyle(Theme.textPrimary)
             Text("Break earned. Spend it wisely (on flashcards). Body copy is the system face and follows Dynamic Type.")
@@ -250,7 +250,7 @@ private struct TypeDemo: View {
                 .font(.dbCallout).foregroundStyle(Theme.textSecondary)
             Text("Breaks available").dbLabelStyle().foregroundStyle(Theme.textSecondary)
             Text("1,240 XP · 7-day streak · 03:12:48")
-                .font(.dbMono).foregroundStyle(Theme.copper)
+                .font(.dbMono).foregroundStyle(Theme.verdigris)
         }
     }
 }
@@ -263,7 +263,7 @@ private struct PaletteDemo: View {
         ("Bottle green", Palette.bottleGreen),
         ("Steel", Palette.steel),
         ("Steel light", Palette.steelLight),
-        ("Copper", Palette.copper),
+        ("Verdigris", Palette.verdigris),
         ("Catalog paper", Palette.paper),
         ("Ink", Palette.ink),
         ("Locked red", Palette.lockedRed),

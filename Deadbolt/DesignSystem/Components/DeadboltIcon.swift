@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Custom line icons, drawn on a 24-pt grid with one stroke weight, square
-/// caps and mitred joins. Copper on dark by default.
+/// caps and mitred joins. Verdigris on dark by default.
 enum DeadboltIcon: String, CaseIterable, Identifiable {
     case locked, unlocked, cards, drawer, stats, timer, key, back
 
@@ -100,7 +100,7 @@ private struct IconShape: Shape {
 struct IconView: View {
     let icon: DeadboltIcon
     var size: CGFloat = 24
-    var color: Color = Theme.copper
+    var color: Color = Theme.verdigris
     var label: String?
 
     @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1

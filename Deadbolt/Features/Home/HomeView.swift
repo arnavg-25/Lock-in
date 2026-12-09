@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Home: the night drop. Fill the deposit slip, drop it into the copper
+/// Home: the night drop. Fill the deposit slip, drop it into the verdigris
 /// chute, and the view descends into the vault.
 ///
 /// The drop commits the session: the view descends into the vault, where the
@@ -123,7 +123,7 @@ struct HomeView: View {
         HStack(alignment: .firstTextBaseline) {
             Text("Deadbolt")
                 .font(.dbDisplay)
-                .foregroundStyle(Theme.copper)
+                .foregroundStyle(Theme.verdigris)
                 .accessibilityAddTraits(.isHeader)
                 .onLongPressGesture(minimumDuration: 0.8) {
                     Haptics.shared.press()
@@ -199,7 +199,7 @@ struct HomeView: View {
                         .foregroundStyle(Theme.textSecondary)
                     Text(StudyDay.formatTotal(minutes: total))
                         .font(.dbMonoStrong)
-                        .foregroundStyle(Theme.copper)
+                        .foregroundStyle(Theme.verdigris)
                 }
                 .accessibilityElement(children: .combine)
             }

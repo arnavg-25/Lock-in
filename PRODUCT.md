@@ -45,7 +45,7 @@ A lock that is strict on purpose and a break that cannot turn into scrolling: th
 - Voice: short, dry, a little funny. Serious and strict, but rewarding. Examples: "Bolted. See you in 45." / "The vault is closed. Your feed can wait." / "That's not a break, that's a getaway." / "Break earned. Spend it wisely (on flashcards)."
 - Binding visual world (build spec, section 4, confirmed by the owner 2026-12-08): "analog bank vault meets library card catalog"; the spec palette (vault black, gunmetal, steel, brass, paper, ink, red, green); split-flap countdown; vault-wheel lock moment; real index-card flashcards; custom line icons. Not a wellness app, not a SaaS dashboard.
 - Owner revision (2026-12-08): the Phase 1 rendition read as "AI with blocks". Boxy hard borders and offset hard shadows on everything are retired as the default; render the world as real material (machined steel, light on metal, paper with weight) and let screens flow into one another. Fonts are open again: Impeccable picks OFL faces from the vault/catalog world (mono stays for timers and numbers).
-- Owner revision (2026-12-09): brass/yellow read as boring. The palette is now banker's green + copper: bottle green (#1E3A2F) replaces gunmetal for fittings, copper (#D98A55) replaces brass as the one hardware accent. The typewriter face on paper read as AI and is retired; paper uses the system face. See DESIGN.md.
+- Owner revision (2026-12-09): brass/yellow read as boring. The palette is now banker's green + verdigris: bottle green (#1E3A2F) replaces gunmetal for fittings, verdigris (#7FBFAE) replaces brass as the one hardware accent. The typewriter face on paper read as AI and is retired; paper uses the system face. See DESIGN.md.
 - Motion priorities, all four named by the owner: the bolting ritual, the locked countdown, the flashcard break, and continuous movement between screens.
 
 ## Evidence on Hand
@@ -65,3 +65,4 @@ None yet. No users, testimonials, or metrics exist; none may be invented. One se
 - 4.5:1 text contrast; state shown by text + icon, never colour alone.
 - VoiceOver labels on every control; Dynamic Type to at least XL without breaking layouts.
 - Respect Reduce Motion for every flourish (vault spin, flaps, stamps).
+- Owner revision (2026-12-09, later): copper read as orange. The hardware accent is now verdigris (#7FBFAE, aged-copper patina) with a deep patina edge (#356A5D). Still metal, still the vault, now cool instead of warm.

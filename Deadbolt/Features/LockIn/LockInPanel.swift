@@ -17,7 +17,7 @@ struct LockInPanel: View {
             .safeAreaInset(edge: .bottom, spacing: Theme.Space.s) {
                 Button("Take the slip back", action: onCancel)
                     .font(.dbBodyStrong)
-                    .foregroundStyle(Theme.copper)
+                    .foregroundStyle(Theme.verdigris)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .background(Theme.background)
                     .accessibilityHint("Nothing has started yet.")
@@ -34,7 +34,7 @@ struct LockInPanel: View {
 
             Text("Triple-click the side button, then tap Start.")
                 .font(.dbFillIn)
-                .foregroundStyle(Theme.copper)
+                .foregroundStyle(Theme.verdigris)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -93,7 +93,7 @@ struct LockInPanel: View {
         HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s) {
             Text("\(n)")
                 .font(.dbMonoStrong)
-                .foregroundStyle(Theme.copperDeep)
+                .foregroundStyle(Theme.verdigrisDeep)
             Text(text)
                 .font(.dbCallout)
                 .foregroundStyle(Theme.ink)

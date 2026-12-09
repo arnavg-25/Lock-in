@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The cast-copper night-depository plate. Its dark mouth is the drop target.
+/// The cast-bronze night-depository plate. Its dark mouth is the drop target.
 /// Holding the plate for 1.2 s drops the slip too (hold-to-confirm, with
 /// escalating haptics, so a stray tap never starts a session). VoiceOver
 /// activates it directly.
@@ -107,7 +107,7 @@ private struct ChutePlate: View {
         .padding(.bottom, Theme.Space.m)
         .frame(maxWidth: 320)
         .background(
-            shape.fill(Theme.copper)
+            shape.fill(Theme.verdigris)
                 .brightness(pressed ? -0.05 : 0)
                 .overlay(alignment: .top) {
                     Rectangle().fill(pressed ? .clear : Theme.Light.highlight)
@@ -117,7 +117,7 @@ private struct ChutePlate: View {
                 .overlay { Screws() }
         )
         .offset(y: pressed ? t : 0)
-        .background(shape.fill(Theme.copperDeep).offset(y: t))
+        .background(shape.fill(Theme.verdigrisDeep).offset(y: t))
         .padding(.bottom, t)
         .scaleEffect(thudScale)
         .animation(.spring(duration: 0.12, bounce: 0), value: pressed)
@@ -182,7 +182,7 @@ private struct Screws: View {
 private struct Screw: View {
     var body: some View {
         Circle()
-            .fill(Theme.copperDeep)
+            .fill(Theme.verdigrisDeep)
             .frame(width: 9, height: 9)
             .overlay(
                 Rectangle().fill(Theme.ink.opacity(0.55)).frame(width: 7, height: 1.2)

@@ -23,7 +23,7 @@ struct NewCourseSheet: View {
                 TextField("Course name", text: $name, prompt: Text("e.g. Organic Chemistry").foregroundStyle(Theme.inkSecondary))
                     .font(.dbFillIn)
                     .foregroundStyle(Theme.ink)
-                    .tint(Theme.copperDeep)
+                    .tint(Theme.verdigrisDeep)
                     .focused($focused)
                     .submitLabel(.done)
                     .onSubmit(add)
@@ -89,7 +89,7 @@ struct LengthSheet: View {
                 VStack(spacing: Theme.Space.xxs) {
                     Text("\(value)")
                         .font(.dbCounter(size: 56))
-                        .foregroundStyle(Theme.copper)
+                        .foregroundStyle(Theme.verdigris)
                         .contentTransition(.numericText())
                         .monospacedDigit()
                     Text("minutes").dbLabelStyle().foregroundStyle(Theme.textSecondary)

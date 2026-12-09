@@ -18,7 +18,7 @@ struct DepositSlip: View {
                 .dbLabelStyle()
                 .foregroundStyle(Theme.inkSecondary)
                 .accessibilityAddTraits(.isHeader)
-            Rectangle().fill(Theme.copperDeep).frame(height: 1)
+            Rectangle().fill(Theme.verdigrisDeep).frame(height: 1)
 
             courseRow
 

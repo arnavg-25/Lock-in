@@ -4,7 +4,7 @@
   "source": "DESIGN.md",
   "extensions": {
     "colorMeta": {
-      "copper": { "role": "primary accent, the one hardware plate", "onColor": "ink", "contrast": "ink on copper 6.3:1" },
+      "verdigris": { "role": "primary accent, the one hardware plate", "onColor": "ink", "contrast": "ink on verdigris 6.3:1" },
       "bottle-green": { "role": "fittings, panels, flap leaves", "onColor": "paper" },
       "vault-black": { "role": "ground" },
       "paper": { "role": "the user's words: slips, cards", "onColor": "ink" },
@@ -17,7 +17,7 @@
       "mono": "JetBrains Mono (OFL), numbers only"
     },
     "shadows": {
-      "plate-highlight": "1pt top edge, white 32% on copper / 9% on green",
+      "plate-highlight": "1pt top edge, white 32% on verdigris / 9% on green",
       "plate-thickness": "3pt below in the deep tone; press sinks 3pt",
       "paper-contact": "black 35%, radius 1, y 1",
       "paper-cast": "black 55%, radius 14, y 10"
@@ -31,9 +31,9 @@
     }
   },
   "components": {
-    "plate-primary": { "css": "background:#D98A55;color:#1B1B1B;border-radius:6px;min-height:56px;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 3px 0 #9A5A30" },
+    "plate-primary": { "css": "background:#7FBFAE;color:#1B1B1B;border-radius:6px;min-height:56px;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 3px 0 #356A5D" },
     "deposit-slip": { "css": "background:#EFE6D2;color:#1B1B1B;border-radius:2px;padding:16px;transform:rotate(-1.5deg);box-shadow:0 1px 1px rgba(0,0,0,.35),0 10px 14px rgba(0,0,0,.55)" },
-    "flap-cell": { "css": "background:#1E3A2F;color:#D98A55;border-radius:3px;font-family:'JetBrains Mono'" }
+    "flap-cell": { "css": "background:#1E3A2F;color:#7FBFAE;border-radius:3px;font-family:'JetBrains Mono'" }
   },
-  "narrative": "A bank vault after hours. Copper hardware, banker's green fittings, paper for the user's words. Depth from light on material, motion on one vertical axis."
+  "narrative": "A bank vault after hours. Verdigris hardware, banker's green fittings, paper for the user's words. Depth from light on material, motion on one vertical axis."
 }

@@ -5,7 +5,7 @@ import SwiftUI
 /// face (SF Pro), which follows Dynamic Type natively.
 ///
 /// - Bodoni Moda: engraved banknote / vault-plate lettering. Wordmark,
-///   screen titles, the words cast into copper.
+///   screen titles, the words cast into verdigris.
 /// - JetBrains Mono: timers, counts and every number that is a measurement.
 enum DeadboltFontFace: String, CaseIterable {
     case engravedBold = "BodoniModaDeadbolt-Bold"

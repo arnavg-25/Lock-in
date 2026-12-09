@@ -1,12 +1,12 @@
 import SwiftUI
 
-/// A machined plate: cast copper (primary), milled steel (secondary) or
+/// A machined plate: cast verdigris (primary), milled steel (secondary) or
 /// enamelled red (danger). Depth comes from light: a lit top edge and the
 /// plate's own thickness along the bottom. Pressing sinks the plate onto
 /// its thickness, like a key going down.
 struct PlateButtonStyle: ButtonStyle {
     enum Kind {
-        /// Copper plate, ink lettering. One per screen, bottom third.
+        /// Verdigris plate, ink lettering. One per screen, bottom third.
         case primary
         /// Steel plate, paper lettering.
         case secondary
@@ -33,7 +33,7 @@ private struct PlateButtonBody: View {
     private var face: Color {
         guard isEnabled else { return Theme.recess }
         switch kind {
-        case .primary: return Theme.copper
+        case .primary: return Theme.verdigris
         case .secondary: return Theme.surface
         case .danger: return Theme.locked
         }
@@ -41,7 +41,7 @@ private struct PlateButtonBody: View {
 
     private var depth: Color {
         switch kind {
-        case .primary: return Theme.copperDeep
+        case .primary: return Theme.verdigrisDeep
         case .secondary: return Theme.recess
         case .danger: return Theme.lockedDeep
         }

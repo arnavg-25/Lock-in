@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Deadbolt's palette: a bank vault after hours. Vault black walls,
-/// banker's bottle-green fixtures, polished copper, paper slips and cards.
+/// banker's bottle-green fixtures, polished verdigris, paper slips and cards.
 ///
 /// Raw swatches live in `Palette` as hex so contrast can be unit-tested.
 /// Views use the semantic tokens in `Theme`, never raw swatches.
@@ -9,7 +9,7 @@ enum Palette {
     static let vaultBlack: UInt32 = 0x121416
     static let bottleGreen: UInt32 = 0x1E3A2F
     static let steel: UInt32 = 0x5B636B
-    static let copper: UInt32 = 0xD98A55
+    static let verdigris: UInt32 = 0x7FBFAE
     static let paper: UInt32 = 0xEFE6D2
     static let ink: UInt32 = 0x1B1B1B
     static let lockedRed: UInt32 = 0xE5484D
@@ -23,8 +23,8 @@ enum Palette {
     static let bottleGreenDeep: UInt32 = 0x18302A
     /// One step below vault black: the recess inside a flap cell or wheel well.
     static let pit: UInt32 = 0x0B0C0D
-    /// Darker copper: plate thickness, screw heads, rules on paper.
-    static let copperDeep: UInt32 = 0x9A5A30
+    /// Darker verdigris: plate thickness, screw heads, rules on paper.
+    static let verdigrisDeep: UInt32 = 0x356A5D
     /// Side of a red slab.
     static let lockedRedDeep: UInt32 = 0x8F2A2E
     /// Index-card ruling.
@@ -48,13 +48,13 @@ enum Theme {
     // Text on dark
     static let textPrimary = Color(hex: Palette.paper)
     static let textSecondary = Color(hex: Palette.steelLight)
-    // Text on paper / copper
+    // Text on paper / verdigris
     static let ink = Color(hex: Palette.ink)
     static let inkSecondary = Color(hex: Palette.inkFaded)
 
     // Accent + state
-    static let copper = Color(hex: Palette.copper)
-    static let copperDeep = Color(hex: Palette.copperDeep)
+    static let verdigris = Color(hex: Palette.verdigris)
+    static let verdigrisDeep = Color(hex: Palette.verdigrisDeep)
     static let locked = Color(hex: Palette.lockedRed)
     static let lockedDeep = Color(hex: Palette.lockedRedDeep)
     static let unlocked = Color(hex: Palette.unlockedGreen)
@@ -68,7 +68,7 @@ enum Theme {
     enum Light {
         /// The 1-pt lit top edge of a metal plate.
         static let highlight = Color.white.opacity(0.32)
-        /// The lit top edge of steel (dimmer than copper).
+        /// The lit top edge of steel (dimmer than verdigris).
         static let highlightSteel = Color.white.opacity(0.09)
         /// Plate thickness visible along the bottom edge.
         static let thickness: CGFloat = 3
