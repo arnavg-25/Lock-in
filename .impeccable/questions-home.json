@@ -1,0 +1,54 @@
+{
+  "title": "Choose the home screen's structure",
+  "question": "The world stays vault + card catalog. The dice dealt three ways to organise Home and the path into a bolted session. Lock one, steer, or re-roll.",
+  "options": [
+    {
+      "id": "deposit-wall",
+      "kind": "assigned",
+      "label": "The Deposit Box Wall",
+      "kicker": "THE ROLL",
+      "lineage": "bank safe-deposit vault rooms",
+      "thesis": "Each course is a numbered steel box in the wall; open one and it slides out as the session.",
+      "palette": ["#121416", "#23272B", "#5B636B", "#C9A227", "#EFE6D2"],
+      "materials": ["milled steel doors", "engraved brass plates", "light raking across metal"],
+      "viewport": "Today's bolted minutes engraved top-left; a 2-column wall of course boxes with brass numbers; a full-width brass Bolt control pinned in the bottom third.",
+      "risk": "A grid of boxes is exactly the blockiness you disliked unless the steel, light and slide-out motion carry it.",
+      "raised": [
+        {"from": "terminal-yellow-wayfinding", "raise": "Starting a session shows one decision at a time: box, then minutes, then bolt."},
+        {"from": "metro-typographic-tiles", "raise": "No box borders: material, light and type size do the separating."},
+        {"from": "split-flap-concourse", "raise": "Every state change ripples character by character across the flaps."}
+      ],
+      "html": ".impeccable/mocks/decision/deposit-wall.html",
+      "htmlFrame": "390x844"
+    },
+    {
+      "id": "flap-dial",
+      "kind": "dealt",
+      "label": "The Flap Dial",
+      "lineage": "station split-flap clocks",
+      "thesis": "Home IS the timer: flick the flaps to set minutes, slide the bolt, and the same flaps start counting down.",
+      "palette": ["#121416", "#23272B", "#C9A227", "#EFE6D2", "#3FB27F"],
+      "materials": ["matte flap faces", "brass bolt slide", "index-card tabs"],
+      "viewport": "Course tabs as index-card tabs across the top; a monumental 45:00 split-flap centred; a slide-to-bolt throw at the bottom; streak in the corner.",
+      "risk": "Courses and decks need a second home (a pull-up drawer sheet), so management is one gesture further away.",
+      "html": ".impeccable/mocks/decision/flap-dial.html",
+      "htmlFrame": "390x844"
+    },
+    {
+      "id": "catalog-cabinet",
+      "kind": "dealt",
+      "label": "The Catalog Cabinet",
+      "lineage": "library card-catalog cabinets",
+      "thesis": "Courses are drawers; pull one open in place to see its cards fanned and bolt a session from inside it.",
+      "palette": ["#121416", "#23272B", "#C9A227", "#EFE6D2", "#7FA6C9"],
+      "materials": ["drawer fronts with brass label holders", "fanned index cards", "paper with weight"],
+      "viewport": "Wordmark and streak up top; a column of drawer fronts (course name in the brass label holder, card count, due cards); the open drawer expands to show its cards and a Bolt control.",
+      "risk": "Drawers must still read as plain list rows to an iPhone user, or the metaphor slows them down.",
+      "html": ".impeccable/mocks/decision/catalog-cabinet.html",
+      "htmlFrame": "390x844"
+    }
+  ],
+  "reroll": true,
+  "steer": true,
+  "buildPath": {"value": "code"}
+}

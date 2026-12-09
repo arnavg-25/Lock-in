@@ -1,17 +1,15 @@
 import CoreText
 import SwiftUI
 
-/// The three bundled OFL faces (static instances cut by tools/make_fonts.py).
+/// The bundled OFL faces (tools/make_fonts.py). UI copy uses the system
+/// face (SF Pro), which follows Dynamic Type natively.
 ///
-/// - Fraunces: the serif with personality, for headings and stamped plates.
-/// - Instrument Sans: the clean grotesk for body and controls.
+/// - Bodoni Moda: engraved banknote / vault-plate lettering. Wordmark,
+///   screen titles, the words cast into copper.
 /// - JetBrains Mono: timers, counts and every number that is a measurement.
 enum DeadboltFontFace: String, CaseIterable {
-    case serifSemiBold = "FrauncesDeadbolt-SemiBold"
-    case serifBlack = "FrauncesDeadbolt-Black"
-    case sansRegular = "InstrumentSansDeadbolt-Regular"
-    case sansMedium = "InstrumentSansDeadbolt-Medium"
-    case sansSemiBold = "InstrumentSansDeadbolt-SemiBold"
+    case engravedBold = "BodoniModaDeadbolt-Bold"
+    case engravedBlack = "BodoniModaDeadbolt-Black"
     case monoMedium = "JetBrainsMonoDeadbolt-Medium"
     case monoExtraBold = "JetBrainsMonoDeadbolt-ExtraBold"
 
@@ -37,24 +35,26 @@ extension Font {
         .custom(f.rawValue, size: size, relativeTo: style)
     }
 
-    // MARK: Serif (Fraunces)
+    // MARK: Engraved (Bodoni Moda)
 
-    /// Stamped plates and the one big word on a screen.
-    static let dbDisplay = face(.serifBlack, 40, .largeTitle)
+    /// The wordmark and the one engraved word on a screen.
+    static let dbDisplay = face(.engravedBlack, 40, .largeTitle)
     /// Screen titles.
-    static let dbTitle = face(.serifSemiBold, 30, .title)
-    /// Section headings.
-    static let dbHeading = face(.serifSemiBold, 22, .title3)
+    static let dbTitle = face(.engravedBold, 30, .title)
+    /// Section headings and plate lettering.
+    static let dbHeading = face(.engravedBold, 22, .title3)
 
-    // MARK: Sans (Instrument Sans)
+    // MARK: UI (SF Pro, system)
 
-    static let dbBody = face(.sansRegular, 17, .body)
-    static let dbBodyStrong = face(.sansSemiBold, 17, .body)
-    static let dbCallout = face(.sansRegular, 15, .callout)
-    static let dbButton = face(.sansSemiBold, 17, .headline)
-    static let dbCaption = face(.sansMedium, 13, .caption)
+    static let dbBody = Font.body
+    static let dbBodyStrong = Font.body.weight(.semibold)
+    /// A filled-in value on a form or slip (the course on the deposit slip).
+    static let dbFillIn = Font.title3.weight(.semibold)
+    static let dbCallout = Font.callout
+    static let dbButton = Font.headline
+    static let dbCaption = Font.footnote.weight(.medium)
     /// Small all-caps labels (tracking applied by `.dbLabelStyle()`).
-    static let dbLabel = face(.sansSemiBold, 12, .caption)
+    static let dbLabel = Font.caption.weight(.semibold)
 
     // MARK: Mono (JetBrains Mono)
 
@@ -71,7 +71,7 @@ extension Font {
 }
 
 extension View {
-    /// Card-catalog label: small caps-ish grotesk, tracked out.
+    /// Card-catalog label: small caps, tracked out.
     func dbLabelStyle() -> some View {
         self.font(.dbLabel)
             .textCase(.uppercase)

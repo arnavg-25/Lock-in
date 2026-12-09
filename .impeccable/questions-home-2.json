@@ -1,0 +1,54 @@
+{
+  "title": "Choose the home screen's structure",
+  "question": "Fresh hand: the earlier three are gone. Same vault + catalog world; this round varies how Home is organised. Lock one, steer, or re-roll.",
+  "options": [
+    {
+      "id": "departure-board",
+      "kind": "assigned",
+      "label": "Today's Departures",
+      "kicker": "THE ROLL",
+      "lineage": "station split-flap departure boards",
+      "thesis": "Your day is a departures board: each study block is a row that flaps from SCHEDULED to BOLTED to DONE.",
+      "palette": ["#121416", "#1E2226", "#C9A227", "#EFE6D2", "#3FB27F", "#E5484D"],
+      "materials": ["flap rows on matte black", "brass 'now boarding' lamp", "ink stamps"],
+      "viewport": "Wordmark and streak; a board of today's blocks in ruled rows (time, course, minutes, status); the next block lit in brass; one Bolt control for it in the bottom third.",
+      "risk": "Planning your day up front is extra work; the board must also work with zero rows planned.",
+      "raised": [
+        {"from": "jet-age-ticket-wallet", "raise": "Nothing disappears, it cancels: done and broken sessions stay on the board, stamped."},
+        {"from": "midnight-transit-diagram", "raise": "The chosen row burns brightest; the rest of the day dims around it."},
+        {"from": "timetable-slide-rack", "raise": "Rank by weight, case and rule, never by boxes."}
+      ],
+      "html": ".impeccable/mocks/decision/departure-board.html",
+      "htmlFrame": "390x844"
+    },
+    {
+      "id": "night-drop",
+      "kind": "dealt",
+      "label": "The Night Drop",
+      "lineage": "bank night-depository chutes",
+      "thesis": "One brass slot owns the screen: fill a deposit slip (course, minutes) and drag it into the slot to bolt.",
+      "palette": ["#121416", "#23272B", "#C9A227", "#EFE6D2"],
+      "materials": ["cast brass chute plate", "paper deposit slip", "steel wall"],
+      "viewport": "A deposit slip card up top with course and minutes; a monumental brass drop chute centred; today's deposits as a running total under it.",
+      "risk": "Drag-to-commit is memorable but slower than a tap; it needs a VoiceOver/tap equivalent.",
+      "html": ".impeccable/mocks/decision/night-drop.html",
+      "htmlFrame": "390x844"
+    },
+    {
+      "id": "due-slip",
+      "kind": "dealt",
+      "label": "The Date-Due Slip",
+      "lineage": "library book pockets and date-due slips",
+      "thesis": "Each course is a book pocket; its date-due slip collects a stamp for every session, and bolting stamps the next line.",
+      "palette": ["#121416", "#EFE6D2", "#1B1B1B", "#6B4E9B", "#C9A227"],
+      "materials": ["date-due slip paper", "violet stamp ink", "brass dater"],
+      "viewport": "Course pockets as a short horizontal strip; a full-height paper slip with stamped session lines; a brass dater control at the bottom that stamps 'DUE BACK 14:45'.",
+      "risk": "A big paper surface on a dark app is a lot of light at night; it has to stay calm.",
+      "html": ".impeccable/mocks/decision/due-slip.html",
+      "htmlFrame": "390x844"
+    }
+  ],
+  "reroll": true,
+  "steer": true,
+  "buildPath": {"value": "code"}
+}

@@ -17,7 +17,7 @@ mkdir -p "$OUT"
 
 SHOTS=("$@")
 if [ ${#SHOTS[@]} -eq 0 ]; then
-  SHOTS=(home flaps vault cards buttons icons type palette)
+  SHOTS=(home session flaps vault cards buttons icons type palette)
 fi
 
 runtime=$(xcrun simctl list runtimes -j | /usr/bin/python3 -c '
@@ -58,6 +58,10 @@ for pair in "se:$SE" "promax:$MAX"; do
     xcrun simctl terminate "$udid" "$BUNDLE" 2>/dev/null || true
     if [ "$shot" = home ]; then
       xcrun simctl launch "$udid" "$BUNDLE" >/dev/null
+    elif [ "$shot" = session ]; then
+      # Drop the slip on launch; wait for the descent, bolts and flap cascade.
+      xcrun simctl launch "$udid" "$BUNDLE" -dropSlip >/dev/null
+      sleep 8
     else
       xcrun simctl launch "$udid" "$BUNDLE" -designLab "$shot" >/dev/null
     fi

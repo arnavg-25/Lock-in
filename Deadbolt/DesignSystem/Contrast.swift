@@ -23,15 +23,15 @@ enum Contrast {
     /// Every (foreground, background) pair used for body-size text.
     static let textPairs: [(name: String, fg: UInt32, bg: UInt32)] = [
         ("paper on vault black", Palette.paper, Palette.vaultBlack),
-        ("paper on gunmetal", Palette.paper, Palette.gunmetal),
+        ("paper on bottleGreen", Palette.paper, Palette.bottleGreen),
         ("steel-light on vault black", Palette.steelLight, Palette.vaultBlack),
-        ("steel-light on gunmetal", Palette.steelLight, Palette.gunmetal),
-        ("brass on vault black", Palette.brass, Palette.vaultBlack),
-        ("brass on gunmetal", Palette.brass, Palette.gunmetal),
-        ("brass on pit", Palette.brass, Palette.pit),
+        ("steel-light on bottleGreen", Palette.steelLight, Palette.bottleGreen),
+        ("copper on vault black", Palette.copper, Palette.vaultBlack),
+        ("copper on bottleGreen", Palette.copper, Palette.bottleGreen),
+        ("copper on pit", Palette.copper, Palette.pit),
         ("ink on paper", Palette.ink, Palette.paper),
         ("faded ink on paper", Palette.inkFaded, Palette.paper),
-        ("ink on brass", Palette.ink, Palette.brass),
+        ("ink on copper", Palette.ink, Palette.copper),
         ("locked red on vault black", Palette.lockedRed, Palette.vaultBlack),
         ("unlocked green on vault black", Palette.unlockedGreen, Palette.vaultBlack),
     ]

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A 5×3 library index card: catalog paper, red header rule, faint blue
-/// ruling, a little grain, hard edges and a hard offset shadow.
+/// ruling, a little grain, and the soft shadow paper casts on steel.
 ///
 /// The header holds a short title (course or "Front"); the ruled body holds
 /// the content. Rotation is a small fixed tilt per card so a stack looks
@@ -54,12 +54,10 @@ struct IndexCard<Content: View>: View {
                 PaperGrain(seed: seed)
             }
         )
-        .overlay(Rectangle().strokeBorder(Theme.ink.opacity(0.35), lineWidth: Theme.Stroke.hairline))
-        .background(
-            Rectangle()
-                .fill(Theme.recess)
-                .offset(Theme.Shadow.offset)
-        )
+        .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.tight))
+        // Contact shadow + soft cast shadow: paper lying on a steel desk.
+        .shadow(color: .black.opacity(0.35), radius: 1, y: 1)
+        .shadow(color: Theme.Light.cast, radius: Theme.Light.castRadius, y: Theme.Light.castY)
         .rotationEffect(tilt ? Self.rotation(for: seed) : .zero)
     }
 }
@@ -85,7 +83,7 @@ private struct CardRuling: View {
 }
 
 /// Deterministic speckle so the paper is not a flat fill. Very low contrast.
-private struct PaperGrain: View {
+struct PaperGrain: View {
     let seed: Int
 
     var body: some View {

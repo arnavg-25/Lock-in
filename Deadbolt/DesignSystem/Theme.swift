@@ -1,14 +1,15 @@
 import SwiftUI
 
-/// Deadbolt's palette: analog bank vault meets library card catalog.
+/// Deadbolt's palette: a bank vault after hours. Vault black walls,
+/// banker's bottle-green fixtures, polished copper, paper slips and cards.
 ///
 /// Raw swatches live in `Palette` as hex so contrast can be unit-tested.
 /// Views use the semantic tokens in `Theme`, never raw swatches.
 enum Palette {
     static let vaultBlack: UInt32 = 0x121416
-    static let gunmetal: UInt32 = 0x23272B
+    static let bottleGreen: UInt32 = 0x1E3A2F
     static let steel: UInt32 = 0x5B636B
-    static let brass: UInt32 = 0xC9A227
+    static let copper: UInt32 = 0xD98A55
     static let paper: UInt32 = 0xEFE6D2
     static let ink: UInt32 = 0x1B1B1B
     static let lockedRed: UInt32 = 0xE5484D
@@ -16,12 +17,14 @@ enum Palette {
 
     // Derived tones (still on-palette, needed for contrast-safe secondary text
     // and for the darker bed under recessed parts like flap cells).
-    /// Steel lifted until it passes 4.5:1 on gunmetal. Secondary text on dark.
+    /// Steel lifted until it passes 4.5:1 on bottle green. Secondary text on dark.
     static let steelLight: UInt32 = 0xA9AEB3
+    /// Bottle green in shadow: the lower flap leaf.
+    static let bottleGreenDeep: UInt32 = 0x18302A
     /// One step below vault black: the recess inside a flap cell or wheel well.
     static let pit: UInt32 = 0x0B0C0D
-    /// Darker brass for pressed states and the edge of brass plates.
-    static let brassDeep: UInt32 = 0x8E7118
+    /// Darker copper: plate thickness, screw heads, rules on paper.
+    static let copperDeep: UInt32 = 0x9A5A30
     /// Side of a red slab.
     static let lockedRedDeep: UInt32 = 0x8F2A2E
     /// Index-card ruling.
@@ -34,7 +37,7 @@ enum Palette {
 enum Theme {
     // Surfaces
     static let background = Color(hex: Palette.vaultBlack)
-    static let surface = Color(hex: Palette.gunmetal)
+    static let surface = Color(hex: Palette.bottleGreen)
     static let recess = Color(hex: Palette.pit)
     static let paper = Color(hex: Palette.paper)
 
@@ -45,13 +48,13 @@ enum Theme {
     // Text on dark
     static let textPrimary = Color(hex: Palette.paper)
     static let textSecondary = Color(hex: Palette.steelLight)
-    // Text on paper / brass
+    // Text on paper / copper
     static let ink = Color(hex: Palette.ink)
     static let inkSecondary = Color(hex: Palette.inkFaded)
 
     // Accent + state
-    static let brass = Color(hex: Palette.brass)
-    static let brassDeep = Color(hex: Palette.brassDeep)
+    static let copper = Color(hex: Palette.copper)
+    static let copperDeep = Color(hex: Palette.copperDeep)
     static let locked = Color(hex: Palette.lockedRed)
     static let lockedDeep = Color(hex: Palette.lockedRedDeep)
     static let unlocked = Color(hex: Palette.unlockedGreen)
@@ -60,15 +63,23 @@ enum Theme {
     static let cardHeaderRule = Color(hex: Palette.cardRed)
     static let cardLine = Color(hex: Palette.cardBlue)
 
-    /// Hard, offset shadows. No blur, ever.
-    enum Shadow {
-        static let offset = CGSize(width: 4, height: 4)
-        static let offsetSmall = CGSize(width: 2, height: 2)
-        static let color = Color(hex: Palette.pit)
+    /// Light on material. Depth comes from where light catches an edge and
+    /// where an object blocks it, never from outline boxes or offset slabs.
+    enum Light {
+        /// The 1-pt lit top edge of a metal plate.
+        static let highlight = Color.white.opacity(0.32)
+        /// The lit top edge of steel (dimmer than copper).
+        static let highlightSteel = Color.white.opacity(0.09)
+        /// Plate thickness visible along the bottom edge.
+        static let thickness: CGFloat = 3
+        /// Soft shadow paper casts on steel.
+        static let cast = Color.black.opacity(0.55)
+        static let castRadius: CGFloat = 14
+        static let castY: CGFloat = 10
     }
 
     enum Stroke {
-        /// Borders on buttons, panels and cards.
+        /// Rules and dividers.
         static let hairline: CGFloat = 1
         static let regular: CGFloat = 2
         /// Line icons. One weight everywhere.
@@ -91,6 +102,8 @@ enum Theme {
         static let none: CGFloat = 0
         static let tight: CGFloat = 2
         static let cell: CGFloat = 3
+        /// Machined plates (buttons, the chute).
+        static let plate: CGFloat = 6
     }
 }
 

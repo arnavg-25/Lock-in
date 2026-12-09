@@ -1,14 +1,13 @@
 # Credits
 
 ## Fonts
-All three typefaces are under the SIL Open Font License 1.1. The full texts are in `Deadbolt/Resources/Fonts/Licenses/`.
+All bundled typefaces are under the SIL Open Font License 1.1. The full texts are in `Deadbolt/Resources/Fonts/Licenses/`.
 
-Deadbolt ships static instances cut from the variable fonts with `tools/make_fonts.py`, renamed with a "Deadbolt" suffix (none of these fonts declares a Reserved Font Name).
+Deadbolt ships static instances of Bodoni Moda and JetBrains Mono cut from the variable fonts with `tools/make_fonts.py`, renamed with a "Deadbolt" suffix. None of these fonts declares a Reserved Font Name. Interface text uses Apple's system font, which is not bundled.
 
 | Family | Authors | Source |
 | --- | --- | --- |
-| Fraunces | The Fraunces Project Authors (Undercase Type) | github.com/undercasetype/Fraunces |
-| Instrument Sans | The Instrument Sans Project Authors | github.com/Instrument/instrument-sans |
+| Bodoni Moda | The Bodoni Moda Project Authors (indestructible type*) | github.com/indestructible-type/Bodoni |
 | JetBrains Mono | The JetBrains Mono Project Authors | github.com/JetBrains/JetBrainsMono |
 
 ## Sounds

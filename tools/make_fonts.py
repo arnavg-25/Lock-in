@@ -2,14 +2,14 @@
 """Cut the static font instances Deadbolt bundles from the OFL variable fonts.
 
 Sources (all SIL Open Font License 1.1, from github.com/google/fonts):
-  ofl/fraunces/Fraunces[SOFT,WONK,opsz,wght].ttf
-  ofl/instrumentsans/InstrumentSans[wdth,wght].ttf
-  ofl/jetbrainsmono/JetBrainsMono[wght].ttf
+  ofl/bodonimoda/BodoniModa[opsz,wght].ttf      -> tools/.cache/BodoniModa.ttf
+  ofl/jetbrainsmono/JetBrainsMono[wght].ttf     -> tools/.cache/JetBrainsMono.ttf
+
+UI text uses the system face (SF Pro), so it is not bundled.
 
 Usage (from the repo root):
   python3 -m venv tools/.venv && tools/.venv/bin/pip install fonttools
-  # download the three files above into tools/.cache/ as Fraunces.ttf,
-  # InstrumentSans.ttf, JetBrainsMono.ttf (see README "Regenerating assets")
+  # download the files above into tools/.cache/ under the names shown
   tools/.venv/bin/python tools/make_fonts.py
 
 Static instances keep runtime simple: every face has its own PostScript name,
@@ -26,21 +26,18 @@ OUT = ROOT / "Deadbolt" / "Resources" / "Fonts"
 
 # (source, family, style, postscript, axis locations)
 INSTANCES = [
-    ("Fraunces.ttf", "Fraunces Deadbolt", "SemiBold", "FrauncesDeadbolt-SemiBold",
-     {"wght": 600, "opsz": 48, "SOFT": 0, "WONK": 1}),
-    ("Fraunces.ttf", "Fraunces Deadbolt", "Black", "FrauncesDeadbolt-Black",
-     {"wght": 900, "opsz": 144, "SOFT": 0, "WONK": 1}),
-    ("InstrumentSans.ttf", "Instrument Sans Deadbolt", "Regular", "InstrumentSansDeadbolt-Regular",
-     {"wght": 400, "wdth": 100}),
-    ("InstrumentSans.ttf", "Instrument Sans Deadbolt", "Medium", "InstrumentSansDeadbolt-Medium",
-     {"wght": 500, "wdth": 100}),
-    ("InstrumentSans.ttf", "Instrument Sans Deadbolt", "SemiBold", "InstrumentSansDeadbolt-SemiBold",
-     {"wght": 600, "wdth": 100}),
+    ("BodoniModa.ttf", "Bodoni Moda Deadbolt", "Bold", "BodoniModaDeadbolt-Bold",
+     {"wght": 700, "opsz": 28}),
+    ("BodoniModa.ttf", "Bodoni Moda Deadbolt", "Black", "BodoniModaDeadbolt-Black",
+     {"wght": 900, "opsz": 96}),
     ("JetBrainsMono.ttf", "JetBrains Mono Deadbolt", "Medium", "JetBrainsMonoDeadbolt-Medium",
      {"wght": 500}),
     ("JetBrainsMono.ttf", "JetBrains Mono Deadbolt", "ExtraBold", "JetBrainsMonoDeadbolt-ExtraBold",
      {"wght": 800}),
 ]
+
+# Static OFL files shipped unchanged (none at the moment).
+COPIES: list[str] = []
 
 
 def set_names(font: TTFont, family: str, style: str, postscript: str) -> None:
@@ -71,6 +68,10 @@ def main() -> None:
         dest = OUT / f"{ps}.ttf"
         inst.save(dest)
         print(f"wrote {dest.relative_to(ROOT)}")
+    for name in COPIES:
+        dest = OUT / name
+        dest.write_bytes((CACHE / name).read_bytes())
+        print(f"copied {dest.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

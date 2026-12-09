@@ -9,7 +9,7 @@ enum DesignLabSection: String, CaseIterable, Identifiable {
         case .flaps: "Split-flap counter"
         case .vault: "Vault wheel"
         case .cards: "Index cards"
-        case .buttons: "Hard buttons"
+        case .buttons: "Plate buttons"
         case .icons: "Line icons"
         case .type: "Type"
         case .palette: "Palette"
@@ -107,11 +107,11 @@ private struct FlapDemo: View {
 
             HStack(spacing: Theme.Space.m) {
                 Button(running ? "Pause" : "Run") { running.toggle() }
-                    .buttonStyle(.hard(.secondary))
+                    .buttonStyle(.plate(.secondary))
                 Button("Skip 60s") {
                     remaining = max(0, remaining - 60)
                 }
-                .buttonStyle(.hard(.secondary))
+                .buttonStyle(.plate(.secondary))
             }
         }
         .task(id: running) {
@@ -151,7 +151,7 @@ private struct VaultDemo: View {
                 bolted.toggle()
                 if !bolted { settled = false }
             }
-            .buttonStyle(.hard(bolted ? .secondary : .primary))
+            .buttonStyle(.plate(bolted ? .secondary : .primary))
         }
     }
 }
@@ -197,14 +197,14 @@ private struct ButtonDemo: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.l) {
             Button("Bolt it") {}
-                .buttonStyle(.hard(.primary))
+                .buttonStyle(.plate(.primary))
             Button("Edit deck") {}
-                .buttonStyle(.hard(.secondary))
+                .buttonStyle(.plate(.secondary))
             Button("Delete deck") {}
-                .buttonStyle(.hard(.danger))
+                .buttonStyle(.plate(.danger))
             VStack(alignment: .leading, spacing: Theme.Space.xs) {
                 Button("Take a break") {}
-                    .buttonStyle(.hard(.primary))
+                    .buttonStyle(.plate(.primary))
                     .disabled(true)
                 Text("Next break in 11:42")
                     .font(.dbMonoCaption)
@@ -241,16 +241,16 @@ private struct IconDemo: View {
 private struct TypeDemo: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.m) {
-            Text("Keymaster").font(.dbDisplay).foregroundStyle(Theme.brass)
+            Text("Keymaster").font(.dbDisplay).foregroundStyle(Theme.copper)
             Text("The vault is closed.").font(.dbTitle).foregroundStyle(Theme.textPrimary)
             Text("Your feed can wait.").font(.dbHeading).foregroundStyle(Theme.textPrimary)
-            Text("Break earned. Spend it wisely (on flashcards). Body copy is Instrument Sans and follows Dynamic Type.")
+            Text("Break earned. Spend it wisely (on flashcards). Body copy is the system face and follows Dynamic Type.")
                 .font(.dbBody).foregroundStyle(Theme.textPrimary)
             Text("That's not a break, that's a getaway.")
                 .font(.dbCallout).foregroundStyle(Theme.textSecondary)
             Text("Breaks available").dbLabelStyle().foregroundStyle(Theme.textSecondary)
             Text("1,240 XP · 7-day streak · 03:12:48")
-                .font(.dbMono).foregroundStyle(Theme.brass)
+                .font(.dbMono).foregroundStyle(Theme.copper)
         }
     }
 }
@@ -260,10 +260,10 @@ private struct TypeDemo: View {
 private struct PaletteDemo: View {
     private let swatches: [(String, UInt32)] = [
         ("Vault black", Palette.vaultBlack),
-        ("Gunmetal", Palette.gunmetal),
+        ("Bottle green", Palette.bottleGreen),
         ("Steel", Palette.steel),
         ("Steel light", Palette.steelLight),
-        ("Brass", Palette.brass),
+        ("Copper", Palette.copper),
         ("Catalog paper", Palette.paper),
         ("Ink", Palette.ink),
         ("Locked red", Palette.lockedRed),

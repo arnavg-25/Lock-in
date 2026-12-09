@@ -12,7 +12,7 @@ Swift 6 + SwiftUI, iOS 17 minimum, iPhone only. SwiftData for local persistence,
 
 ## Users
 
-A college student who has lost the ability to focus because of his phone. He studies solo, at a desk or in a library, and wants the phone to stop being an option for the length of a study block.
+Students (college first, high school welcome) who have lost the ability to focus because of their phone. They study solo, at a desk or in a library, and want the phone to stop being an option for the length of a study block. The app ships publicly on the App Store, so a stranger must understand the lock, its limits and its first session without help: first run and onboarding matter.
 
 ## Product Purpose
 
@@ -43,7 +43,10 @@ A lock that is strict on purpose and a break that cannot turn into scrolling: th
 
 - Working name: Deadbolt. All art, copy, sounds and content are original to the project.
 - Voice: short, dry, a little funny. Serious and strict, but rewarding. Examples: "Bolted. See you in 45." / "The vault is closed. Your feed can wait." / "That's not a break, that's a getaway." / "Break earned. Spend it wisely (on flashcards)."
-- Binding visual direction (from the build spec, section 4): "analog bank vault meets library card catalog"; fixed palette, OFL fonts (mono for timers, characterful serif for headings, grotesk for body), split-flap countdown, vault-wheel lock moment, real index-card flashcards, hard borders and offset hard shadows, custom line icons. Not a wellness app, not a SaaS dashboard.
+- Binding visual world (build spec, section 4, confirmed by the owner 2026-12-08): "analog bank vault meets library card catalog"; the spec palette (vault black, gunmetal, steel, brass, paper, ink, red, green); split-flap countdown; vault-wheel lock moment; real index-card flashcards; custom line icons. Not a wellness app, not a SaaS dashboard.
+- Owner revision (2026-12-08): the Phase 1 rendition read as "AI with blocks". Boxy hard borders and offset hard shadows on everything are retired as the default; render the world as real material (machined steel, light on metal, paper with weight) and let screens flow into one another. Fonts are open again: Impeccable picks OFL faces from the vault/catalog world (mono stays for timers and numbers).
+- Owner revision (2026-12-09): brass/yellow read as boring. The palette is now banker's green + copper: bottle green (#1E3A2F) replaces gunmetal for fittings, copper (#D98A55) replaces brass as the one hardware accent. The typewriter face on paper read as AI and is retired; paper uses the system face. See DESIGN.md.
+- Motion priorities, all four named by the owner: the bolting ritual, the locked countdown, the flashcard break, and continuous movement between screens.
 
 ## Evidence on Hand
 

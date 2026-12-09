@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A mechanical split-flap readout in brass on black.
+/// A mechanical split-flap readout in copper on black.
 ///
 /// Each character sits in its own cell. When a character changes, the old
 /// top leaf falls forward and the new bottom leaf lands: two halves, one hinge.
@@ -158,14 +158,17 @@ private struct FlapMechanism: View, Animatable {
             .frame(width: size.width)
         }
         .frame(width: size.width, height: h)
-        .overlay(
-            RoundedRectangle(cornerRadius: Theme.Radius.cell)
-                .strokeBorder(Theme.border, lineWidth: Theme.Stroke.hairline)
-        )
+        // Set into the board: a lit top lip and a dark well around the cell.
+        .overlay(alignment: .top) {
+            Rectangle().fill(Theme.Light.highlightSteel)
+                .frame(height: 1)
+                .padding(.horizontal, Theme.Radius.cell)
+        }
+        // Drawn outside the cell's frame so layout math stays exact.
         .background(
-            RoundedRectangle(cornerRadius: Theme.Radius.cell)
+            RoundedRectangle(cornerRadius: Theme.Radius.cell + 1)
                 .fill(Theme.recess)
-                .offset(Theme.Shadow.offsetSmall)
+                .padding(-max(1.5, h * 0.02))
         )
     }
 }
@@ -181,11 +184,11 @@ private struct Leaf: View {
         let h = size.height
         Text(String(character))
             .font(.dbCounter(size: h * 0.74))
-            .foregroundStyle(Theme.brass)
+            .foregroundStyle(Theme.copper)
             .frame(width: size.width, height: h)
             .background(
                 // Top leaf catches a touch more light than the bottom.
-                half == .top ? Theme.surface : Color(hex: 0x1D2024)
+                half == .top ? Theme.surface : Color(hex: Palette.bottleGreenDeep)
             )
             .frame(width: size.width, height: h / 2, alignment: half == .top ? .top : .bottom)
             .clipped()
@@ -207,8 +210,8 @@ private struct SeparatorPlate: View {
     var body: some View {
         VStack(spacing: cellHeight * 0.2) {
             if character == ":" {
-                Rectangle().fill(Theme.brass).frame(width: cellHeight * 0.09, height: cellHeight * 0.09)
-                Rectangle().fill(Theme.brass).frame(width: cellHeight * 0.09, height: cellHeight * 0.09)
+                Rectangle().fill(Theme.copper).frame(width: cellHeight * 0.09, height: cellHeight * 0.09)
+                Rectangle().fill(Theme.copper).frame(width: cellHeight * 0.09, height: cellHeight * 0.09)
             }
         }
         .frame(width: cellHeight * 0.28, height: cellHeight)
