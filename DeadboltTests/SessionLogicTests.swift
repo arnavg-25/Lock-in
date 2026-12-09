@@ -79,12 +79,31 @@ struct SessionClockTests {
         #expect(SessionClock.reconcile(endsAt: end, lockEngaged: true, now: later) == (.completed, end))
     }
 
-    @Test func lengthOptions() {
-        let release = SessionClock.lengthOptions(debug: false)
-        #expect(release.first == 15)
-        #expect(release.last == 240)
-        #expect(release.allSatisfy { $0 % 5 == 0 })
-        #expect(SessionClock.lengthOptions(debug: true).first == 1)
+    @Test func stepsSnapToFifteenMinuteMarks() {
+        #expect(SessionClock.stepped(45, up: true) == 60)
+        #expect(SessionClock.stepped(45, up: false) == 30)
+        #expect(SessionClock.stepped(37, up: true) == 45)
+        #expect(SessionClock.stepped(37, up: false) == 30)
+        #expect(SessionClock.stepped(15, up: false) == 15)
+        #expect(SessionClock.stepped(240, up: true) == 240)
+        #expect(SessionClock.stepped(15, up: false, debug: true) == 1)
+        #expect(SessionClock.stepped(1, up: true, debug: true) == 15)
+    }
+
+    @Test func exactLengthLimits() {
+        #expect(SessionClock.issue(for: 37) == nil)
+        #expect(SessionClock.issue(for: 10) == .tooShort(min: 15))
+        #expect(SessionClock.issue(for: 10, debug: true) == nil)
+        #expect(SessionClock.issue(for: 241) == .tooLong(max: 240))
+    }
+
+    @Test func studyUntilAClockTime() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "America/Chicago")!
+        let now = cal.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 14, minute: 10, second: 30))!
+        #expect(SessionClock.minutesUntil(hour: 15, minute: 0, now: now, calendar: cal) == 50)
+        // A time that already passed means tomorrow.
+        #expect(SessionClock.minutesUntil(hour: 14, minute: 0, now: now, calendar: cal) == 24 * 60 - 10)
     }
 }
 

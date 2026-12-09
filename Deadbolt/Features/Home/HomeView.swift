@@ -70,6 +70,8 @@ struct HomeView: View {
         #if DEBUG
         .task {
             // `-dropSlip` drops the slip on launch (screenshots of the vault).
+            // `-showLength` opens the length sheet (screenshots).
+            if ProcessInfo.processInfo.arguments.contains("-showLength") { showLength = true }
             guard ProcessInfo.processInfo.arguments.contains("-dropSlip") else { return }
             try? await Task.sleep(for: .milliseconds(600))
             drop()

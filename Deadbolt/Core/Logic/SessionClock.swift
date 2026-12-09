@@ -48,9 +48,40 @@ enum SessionClock {
         return (statusOnLockLost(endsAt: endsAt, droppedAt: now), now)
     }
 
-    /// Selectable custom lengths. Debug builds add 1 and 5 for testing.
-    static func lengthOptions(debug: Bool) -> [Int] {
-        (debug ? [1, 5] : []) + Array(stride(from: minMinutes, through: maxMinutes, by: 5))
+    static let lengthStep = 15
+
+    /// Shortest length allowed. Debug builds go down to 1 minute for testing.
+    static func minLength(debug: Bool) -> Int { debug ? 1 : minMinutes }
+
+    /// Shorter/Longer: snap to the next 15-minute mark in that direction,
+    /// so 37 goes up to 45 and down to 30.
+    static func stepped(_ minutes: Int, up: Bool, debug: Bool = false) -> Int {
+        let lo = minLength(debug: debug)
+        let next: Int
+        if up {
+            next = (minutes / lengthStep + 1) * lengthStep
+        } else {
+            let down = ((minutes - 1) / lengthStep) * lengthStep
+            next = down < minMinutes ? lo : down
+        }
+        return min(maxMinutes, max(lo, next))
+    }
+
+    enum LengthIssue: Equatable { case tooShort(min: Int), tooLong(max: Int) }
+
+    static func issue(for minutes: Int, debug: Bool = false) -> LengthIssue? {
+        let lo = minLength(debug: debug)
+        if minutes < lo { return .tooShort(min: lo) }
+        if minutes > maxMinutes { return .tooLong(max: maxMinutes) }
+        return nil
+    }
+
+    /// Whole minutes from `now` until the next occurrence of hour:minute
+    /// (tomorrow if that time already passed today). Rounds up.
+    static func minutesUntil(hour: Int, minute: Int, now: Date, calendar: Calendar = .current) -> Int {
+        var target = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: now) ?? now
+        if target <= now { target = calendar.date(byAdding: .day, value: 1, to: target) ?? target }
+        return Int((target.timeIntervalSince(now) / 60).rounded(.up))
     }
 }
 

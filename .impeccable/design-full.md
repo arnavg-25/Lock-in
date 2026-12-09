@@ -1,0 +1,194 @@
+---
+name: Deadbolt
+description: A study lock for iPhone. A bank vault after hours.
+colors:
+  vault-black: "#121416"
+  pit: "#0B0C0D"
+  bottle-green: "#1E3A2F"
+  bottle-green-deep: "#18302A"
+  steel: "#5B636B"
+  steel-light: "#A9AEB3"
+  verdigris: "#7FBFAE"
+  verdigris-deep: "#356A5D"
+  paper: "#EFE6D2"
+  ink: "#1B1B1B"
+  ink-faded: "#55504A"
+  locked-red: "#E5484D"
+  locked-red-deep: "#8F2A2E"
+  unlocked-green: "#3FB27F"
+  card-red: "#C8453C"
+  card-blue: "#7FA6C9"
+typography:
+  display:
+    fontFamily: "Bodoni Moda Deadbolt Black (OFL, bundled)"
+    fontSize: "40pt, scales with largeTitle"
+    fontWeight: 900
+  title:
+    fontFamily: "Bodoni Moda Deadbolt Bold"
+    fontSize: "30pt, scales with title"
+    fontWeight: 700
+  heading:
+    fontFamily: "Bodoni Moda Deadbolt Bold"
+    fontSize: "22pt, scales with title3"
+    fontWeight: 700
+  body:
+    fontFamily: "SF Pro (system)"
+    fontSize: "17pt Dynamic Type body"
+    fontWeight: 400
+  fill-in:
+    fontFamily: "SF Pro (system)"
+    fontSize: "title3"
+    fontWeight: 600
+  label:
+    fontFamily: "SF Pro (system)"
+    fontSize: "caption, uppercase, tracking 1.4"
+    fontWeight: 600
+  mono:
+    fontFamily: "JetBrains Mono Deadbolt (OFL, bundled)"
+    fontSize: "15-17pt; counters size to width"
+    fontWeight: 500
+rounded:
+  none: "0pt"
+  tight: "2pt"
+  cell: "3pt"
+  plate: "6pt"
+spacing:
+  xxs: "4pt"
+  xs: "8pt"
+  s: "12pt"
+  m: "16pt"
+  l: "24pt"
+  xl: "32pt"
+  xxl: "48pt"
+components:
+  plate-primary:
+    backgroundColor: "{colors.verdigris}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.plate}"
+    height: "56pt min"
+  plate-secondary:
+    backgroundColor: "{colors.bottle-green}"
+    textColor: "{colors.paper}"
+    rounded: "{rounded.plate}"
+    height: "56pt min"
+  plate-danger:
+    backgroundColor: "{colors.locked-red}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.plate}"
+  deposit-slip:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.tight}"
+    padding: "16pt"
+  index-card:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.tight}"
+  flap-cell:
+    backgroundColor: "{colors.bottle-green}"
+    textColor: "{colors.verdigris}"
+    rounded: "{rounded.cell}"
+---
+
+# Design System: Deadbolt
+
+## Overview
+
+**A bank vault after hours.** Deadbolt locks a student's phone for a study block, and its interface is the vault they lock it in: vault-black walls, banker's bottle-green fittings, polished verdigris hardware, and paper (deposit slips and index cards) that carries everything the student writes. The mechanism is always physical: you drop a slip into a night-depository chute to start, a vault door throws its bolts, split-flap digits count down.
+
+It is strict on purpose and never cute. Depth comes from **light on material** (a lit top edge, plate thickness, paper casting a soft shadow on steel), never from outline boxes or offset slabs. Motion runs on one vertical axis: things drop in, the view descends into the vault, and rises back out.
+
+Key characteristics:
+- One verdigris plate is the largest colour field on a screen; everything else is black, green and paper.
+- Paper is where the user's own words live; metal is where the app's machinery lives.
+- Numbers are always mono; the engraved serif is reserved for the wordmark, titles and words cast into metal.
+
+## Colors
+
+### Primary
+- **Verdigris** (`#7FBFAE`): the one hardware accent. Chute plate, primary plate button, wordmark, flap digits, the vault wheel's handwheel. `verdigris-deep` (`#356A5D`) is its thickness edge, screw heads and the rule on a slip.
+
+### Secondary
+- **Bottle green** (`#1E3A2F`): fittings and panels: flap leaves, the vault door face, secondary plates. `bottle-green-deep` is the shadowed lower flap leaf.
+
+### Neutral
+- **Vault black** (`#121416`) ground; **pit** (`#0B0C0D`) for wells and the chute's mouth.
+- **Paper** (`#EFE6D2`) with **ink** (`#1B1B1B`) and **faded ink** (`#55504A`).
+- **Steel / steel-light**: rules and secondary text on dark (steel-light passes 4.5:1 on black and green).
+
+### State
+- **Locked red** `#E5484D`, **unlocked green** `#3FB27F`. Always paired with a word or icon, never colour alone.
+
+### Named Rules
+- **The One Plate Rule.** At most one verdigris plate per screen, and it is the primary action.
+- **Paper Is the User's.** Anything the user typed or chose sits on paper; the app never prints its own chrome on paper.
+- Every text pair is unit-tested for contrast (`Contrast.textPairs`, `Contrast.uiPairs`).
+
+## Typography
+
+- **Engraved (Bodoni Moda, Black/Bold):** the wordmark, screen titles, section headings, words cast into a plate ("NIGHT DEPOSITORY", uppercase, tracked).
+- **UI (SF Pro, system):** all body copy, buttons, form labels and filled-in values. Follows Dynamic Type natively.
+- **Mono (JetBrains Mono):** timers, minutes, counts. Every measurement and nothing else.
+- Labels: caption weight semibold, uppercase, tracking 1.4 (`.dbLabelStyle()`), used as form field names, never as a kicker above a heading.
+
+## Layout
+
+- 4-pt scale (`Theme.Space`), screen margins 24pt.
+- Primary actions live in the lower half: on Home the slip and chute travel as one unit low on the screen.
+- At accessibility text sizes, screens that no longer fit become scrollable (`ViewThatFits`) instead of truncating.
+- iPhone only, portrait.
+
+## Elevation & Depth
+
+- **Plates:** 1pt lit top edge (white 32% on verdigris, 9% on green) + 3pt thickness in the deep tone below. Pressing sinks the plate onto its thickness.
+- **Paper:** contact shadow (black 35%, r1 y1) + soft cast shadow (black 55%, r14 y10).
+- **Wells:** pit-coloured, with a darker upper wall.
+- No offset hard shadows, no outline-box borders, no glass, no gradients.
+
+## Shapes
+
+Machined, nearly square: plates 6pt continuous corners, flap cells 3pt, paper 2pt. Minute boxes on a slip are square printed boxes.
+
+## Components
+
+### Plate buttons (`.plate`, `.plate(.secondary)`, `.plate(.danger)`)
+Verdigris / green / red plates, min height 56pt, haptic on press, sink 3pt when pressed. Disabled: pit fill, no edge.
+
+### Deposit slip
+Paper form: "Deposit slip" label, verdigris-deep rule, course menu (fill-in font), four minute boxes (25/45/60/90; selected = inked black), and a line stating the breaks it earns. Tilted -1.5° at rest; leans with the drag.
+
+### Night-depository chute (signature)
+Verdigris plate with four screws, engraved "NIGHT DEPOSITORY", a pit-black mouth whose lip warms toward paper as a slip approaches, and "Drag the slip in, or tap to drop". It is a real button (VoiceOver: "Drop the slip. Bolt <course> for <n> minutes."). Drop sequence: slip squares up over the slot (0.3s, ease-out) → is pulled in, clipped at the mouth's centre line (0.42s, accelerating) → plate thuds → the view descends into the vault (0.8s ease-in-out).
+
+### Vault door + split-flap countdown
+The door bolts (0.95s, clunk haptic + sound), steps back to 128pt, and verdigris-on-green split-flap digits cascade to the remaining time.
+
+### Session stage (lock in → locked → result)
+One stage below Home, so the vault door carries through every step:
+- **Lock in:** the door is open. Engraved title "Lock in", the verdigris instruction "Triple-click the side button, then tap Start.", and a paper setup card that is open the first time. "Take the slip back" is pinned at the bottom.
+- **Locked:** the door bolts (clunk), steps back to 112pt, and the flaps cascade. Below: the course, "Bolted. See you in N.", then in the bottom third "Breaks available: N" and the only control, a "Take a break" plate (disabled at 0, with "Next break in mm:ss").
+- **Result:** a state label with an icon (green "Vault open" or red "Broken"), an engraved one-liner, a plain summary line, and a "Back to the slip" plate. Rising back to Home issues a fresh slip from above.
+
+### Hold-to-confirm
+Holding the chute plate for 1.2 s drops the slip. Twelve haptic steps escalate, and a paper edge slides along the mouth's lip as progress. Releasing early springs back. VoiceOver activates it directly.
+
+### Index card
+Paper with red header rule, blue ruling, grain, seeded ±1.5° tilt and the paper shadow.
+
+### Line icons
+Custom 24-grid line icons, one stroke weight, square caps; verdigris on dark by default.
+
+## Do's and Don'ts
+
+### Do:
+- Do start every session with a physical act (the drop) and let the screen move with it.
+- Do keep numbers in mono and words in SF Pro; reserve Bodoni for engraving.
+- Do honour Reduce Motion: drops, descents and flaps become fades and instant swaps.
+- Do label synthetic sample data in code and replace it before release.
+
+### Don't:
+- Don't add outline-box borders or offset hard shadows to fake depth.
+- Don't put a kicker/eyebrow label above a heading.
+- Don't use a typewriter or "technical" mono for prose; mono is only for measurements.
+- Don't add a second verdigris plate or an end-early control to a bolted session.
+- Don't use glass, gradients, SF Symbols in chrome, or emoji icons.
