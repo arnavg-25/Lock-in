@@ -1,7 +1,9 @@
 import SwiftUI
 
-/// The cast-copper night-depository plate. Its dark mouth is the drop target;
-/// tapping the plate drops the slip too (and is the VoiceOver path).
+/// The cast-copper night-depository plate. Its dark mouth is the drop target.
+/// Holding the plate for 1.2 s drops the slip too (hold-to-confirm, with
+/// escalating haptics, so a stray tap never starts a session). VoiceOver
+/// activates it directly.
 struct NightDepositoryChute: View {
     /// 0...1 while a slip is dragged toward it: the mouth's lip warms up.
     var readiness: Double
@@ -11,23 +13,51 @@ struct NightDepositoryChute: View {
     var onMouthFrame: (CGRect) -> Void
     var action: () -> Void
 
-    var body: some View {
-        Button(action: action) {
-            ChutePlate(readiness: readiness, thud: thud, onMouthFrame: onMouthFrame)
-        }
-        .buttonStyle(ChutePressStyle())
-        .accessibilityLabel(accessibilityText)
-        .accessibilityHint("Bolts the session. There is no way out early.")
-    }
-}
+    static let holdDuration: Double = 1.2
+    private static let holdSteps = 12
 
-private struct ChutePressStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .environment(\.chutePressed, configuration.isPressed)
-            .onChange(of: configuration.isPressed) { _, down in
-                if down { Haptics.shared.press() }
+    @State private var holding = false
+    @State private var hold: Double = 0
+    @State private var holdTask: Task<Void, Never>?
+
+    var body: some View {
+        ChutePlate(readiness: max(readiness, hold), hold: hold, thud: thud, onMouthFrame: onMouthFrame)
+            .environment(\.chutePressed, holding)
+            .contentShape(Rectangle())
+            .onLongPressGesture(minimumDuration: Self.holdDuration, maximumDistance: 30) {
+                holdTask?.cancel()
+                holding = false
+                hold = 0
+                action()
+            } onPressingChanged: { pressing in
+                if pressing { startHold() } else { cancelHold() }
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(accessibilityText)
+            .accessibilityHint("Bolts the session. There is no way out early.")
+            .accessibilityAction(.default) { action() }
+    }
+
+    private func startHold() {
+        holding = true
+        Haptics.shared.press()
+        holdTask?.cancel()
+        holdTask = Task { @MainActor in
+            for i in 1...Self.holdSteps {
+                try? await Task.sleep(for: .seconds(Self.holdDuration / Double(Self.holdSteps)))
+                guard !Task.isCancelled else { return }
+                let p = Double(i) / Double(Self.holdSteps)
+                withAnimation(.linear(duration: Self.holdDuration / Double(Self.holdSteps))) { hold = p }
+                Haptics.shared.holdStep(progress: p)
+            }
+        }
+    }
+
+    private func cancelHold() {
+        holdTask?.cancel()
+        holding = false
+        withAnimation(.easeOut(duration: 0.2)) { hold = 0 }
     }
 }
 
@@ -37,6 +67,7 @@ private extension EnvironmentValues {
 
 private struct ChutePlate: View {
     var readiness: Double
+    var hold: Double
     var thud: Int
     var onMouthFrame: (CGRect) -> Void
 
@@ -57,7 +88,7 @@ private struct ChutePlate: View {
                 .minimumScaleFactor(0.6)
                 .accessibilityHidden(true)
 
-            Mouth(readiness: readiness)
+            Mouth(readiness: readiness, hold: hold)
                 .frame(height: 46)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(HomeView.space)) } action: { frame in
                     // Only the plate at rest defines the target; the press
@@ -65,7 +96,7 @@ private struct ChutePlate: View {
                     if !pressed && thudScale == 1 { onMouthFrame(frame) }
                 }
 
-            Text("Drag the slip in, or tap to drop")
+            Text("Drag the slip in, or hold to drop")
                 .font(.dbCallout)
                 .foregroundStyle(Theme.ink)
                 .multilineTextAlignment(.center)
@@ -98,10 +129,11 @@ private struct ChutePlate: View {
     }
 }
 
-/// The slot: a dark well with a steel lip that warms toward copper as a slip
-/// approaches.
+/// The slot: a dark well with a steel lip that warms toward paper as a slip
+/// approaches. While the plate is held, a paper edge slides along the lip.
 private struct Mouth: View {
     var readiness: Double
+    var hold: Double
 
     var body: some View {
         RoundedRectangle(cornerRadius: 4, style: .continuous)
@@ -117,6 +149,15 @@ private struct Mouth: View {
                     .fill(readiness > 0 ? Theme.paper.opacity(0.25 + 0.55 * readiness) : Theme.border.opacity(0.6))
                     .frame(height: 2)
                     .padding(.horizontal, 6)
+            }
+            .overlay(alignment: .bottomLeading) {
+                GeometryReader { g in
+                    let w = max(0, g.size.width - 12)
+                    Rectangle()
+                        .fill(Theme.paper)
+                        .frame(width: w * hold, height: 3)
+                        .position(x: 6 + w * hold / 2, y: g.size.height - 1.5)
+                }
             }
             .animation(.easeOut(duration: 0.15), value: readiness)
     }

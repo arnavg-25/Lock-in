@@ -2,7 +2,7 @@ import Foundation
 
 /// How a study session actually locks the phone.
 ///
-/// - Free Apple ID: `GuidedAccessLockProvider` (Phase 2). The user starts
+/// - Free Apple ID: `GuidedAccessLockProvider` (Phases 2–4). The user starts
 ///   Guided Access with a triple-click; the provider only observes it.
 /// - Paid Apple Developer account: `ScreenTimeLockProvider` (Phase 5) applies
 ///   ManagedSettings shields through a DeviceActivity schedule.
@@ -14,16 +14,20 @@ protocol LockProvider: AnyObject {
     /// Whether the phone is currently locked down by this provider.
     var isEngaged: Bool { get }
 
-    /// Called once the user has committed (hold-to-confirm finished).
-    /// Guided Access: shows the "Lock in" step and waits for the triple-click.
-    /// Screen Time: applies shields immediately.
-    func begin(sessionEndsAt: Date) async throws
+    /// True when the user must do something outside the app to engage the
+    /// lock (Guided Access: the triple-click). The app then shows "Lock in".
+    var needsUserStep: Bool { get }
 
-    /// Normal end of a session (timer reached zero).
-    func end() async
+    /// Called whenever engagement changes (on: session starts; off early:
+    /// session is broken).
+    var onEngagedChange: (@MainActor (Bool) -> Void)? { get set }
 
-    /// Fires when the lock drops before the session ends (session is broken).
-    var onLockLost: (@MainActor () -> Void)? { get set }
+    /// The user committed. Guided Access: nothing to do but wait for the
+    /// triple-click. Screen Time: apply shields until `sessionEndsAt`.
+    func arm(sessionEndsAt: Date) async throws
+
+    /// The session ended normally or was abandoned before it started.
+    func disarm() async
 
     /// Called on launch: clear anything stale left from a crash or a kill.
     func reconcile(activeSessionEndsAt: Date?) async

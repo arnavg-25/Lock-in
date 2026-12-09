@@ -2,23 +2,6 @@ import CoreGraphics
 import Testing
 @testable import Deadbolt
 
-struct BreakRulesTests {
-    @Test func earnsOnePerFifteenMinutes() {
-        #expect(BreakRules.breaksEarned(minutes: 14) == 0)
-        #expect(BreakRules.breaksEarned(minutes: 15) == 1)
-        #expect(BreakRules.breaksEarned(minutes: 25) == 1)
-        #expect(BreakRules.breaksEarned(minutes: 45) == 3)
-        #expect(BreakRules.breaksEarned(minutes: 90) == 6)
-        #expect(BreakRules.breaksEarned(minutes: -5) == 0)
-    }
-
-    @Test func slipLine() {
-        #expect(BreakRules.earnedLine(minutes: 45) == "Earns 3 flashcard breaks of 30 s, one per 15 min.")
-        #expect(BreakRules.earnedLine(minutes: 25).hasPrefix("Earns 1 flashcard break "))
-        #expect(BreakRules.earnedLine(minutes: 10) == "Too short to earn a flashcard break.")
-    }
-}
-
 struct DropLogicTests {
     let mouth = CGRect(x: 60, y: 500, width: 260, height: 46)
     let slip = CGSize(width: 340, height: 170)

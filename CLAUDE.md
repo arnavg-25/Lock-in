@@ -27,7 +27,14 @@ Regenerate assets (needs a Python venv with fontTools in `tools/.venv`):
 - `tools/make_fonts.py` cuts static font instances.
 - `tools/make_sounds.py` synthesizes the WAVs.
 
-Debug-only launch arg: `-designLab [section]` opens the hidden Design Lab. In any build you can also long-press the "Deadbolt" wordmark on Home.
+Debug-only launch args:
+- `-designLab [section]` opens the hidden Design Lab. In any build you can also long-press the "Deadbolt" wordmark on Home.
+- `-fixture` uses an in-memory store with sample courses and one completed session. It also skips the notification prompt.
+- `-dropSlip` drops the slip on launch.
+- `-simulateLock` stands in for Guided Access, which the simulator lacks: arming engages it after 1.5 s.
+- `-breakAfter N` drops the simulated lock N seconds in, producing a broken session.
+- `-sessionSeconds N` shortens every session to N seconds.
+- Debug builds also offer 1- and 5-minute lengths in the custom-length sheet, for on-device testing.
 
 ## Secrets rule
 - There are **no API keys or secrets** in this project, and none may be added.
@@ -43,8 +50,11 @@ Debug-only launch arg: `-designLab [section]` opens the hidden Design Lab. In an
 - **Core logic must stay pure and tested.** Session timing, scheduling, streaks, spaced repetition and formatting live in plain Swift types with no UI or system side effects, and each change ships with Swift Testing coverage.
 - Pure static helpers on SwiftUI view types must be `nonisolated` (view types are MainActor; tests run off the main actor).
 - The design system lives in `Deadbolt/DesignSystem`. Use `Theme` colors and `Font.db*` styles only.
-- Design rules:
+- Design rules: see `DESIGN.md`. In short:
   - No glass, no gradients, no default `List`/`Form`, no SF Symbols in the UI chrome, no emoji icons.
-  - Hard borders and offset hard shadows.
+  - Depth comes from light on material (plates with a lit edge and thickness, paper with a soft cast shadow). No boxed borders or offset hard shadows (owner revision 2026-12-08).
   - Mono type is only for timers and numbers.
-- Design context: `PRODUCT.md` (Impeccable).
+- Don't use `ViewThatFits` around the Home or session screens. Its branches fought mid-animation on small phones. Use a `ScrollView` at accessibility text sizes instead.
+- Geometry readers placed under visual transforms see the transformed frame. Record a frame only while the view is at rest.
+- Session flow lives in `SessionController`: slip → lock in → locked → result. A `Session` row exists only once the lock engages.
+- Design context: `PRODUCT.md` and `DESIGN.md` (Impeccable).

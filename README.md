@@ -15,5 +15,27 @@ Built with SwiftUI for iOS 17+. It has no accounts, no network and no third-part
 
 **Free-account limit:** the app stops launching after 7 days. To renew it, plug in the phone and press ⌘R again. Your data stays.
 
+## How a session works (free Apple ID: Guided Access)
+1. Fill in the deposit slip: course, minutes (25/45/60/90, or `···` for any length from 15 min to 4 h), and how often a flashcard break is earned (default: one per 25 focused minutes).
+2. Drag the slip into the night-depository slot, or press and hold the copper plate for about a second.
+3. **Lock in:** triple-click the side button, then tap **Start**. The timer starts the moment Guided Access does. Before that, "Take the slip back" cancels and nothing is recorded.
+4. While locked, the app shows the countdown, the course and "Breaks available". There is no end-early button.
+5. **Ending:** when the timer hits zero the vault opens. Triple-click and enter your Guided Access passcode to leave. If you leave Guided Access before the end, the session counts as **broken**.
+
+The timer runs on stored start and end times, so it survives screen lock, backgrounding and relaunch.
+
+### One-time Guided Access setup
+1. Settings → Accessibility → Guided Access → **On**.
+2. Passcode Settings → **Set Guided Access Passcode**. Pick one you won't type on reflex, or have a friend set it.
+3. In Passcode Settings, turn **Face ID off**. Otherwise a glance lets you out.
+4. Optional, per session: after the triple-click, tap **Options → Time Limit** and set it to the session length, so Guided Access ends on its own. A time limit that ends a few seconds before Deadbolt's timer still counts as completed.
+
+If the triple-click opens a menu instead, another accessibility shortcut is also assigned. Pick Guided Access from the menu, or remove the others in Settings → Accessibility → Accessibility Shortcut.
+
+### Trade-offs of the free build
+- Guided Access holds back notifications until you leave it. The "vault open" notification shows up then.
+- **Emergency SOS and incoming calls during Guided Access:** not yet tested on a device. Results will be recorded here after the Phase 2 phone test.
+- The paid-account build (Phase 5) will use Screen Time shields instead, which keep Phone and Messages usable.
+
 ## Development
 Commands are in [CLAUDE.md](CLAUDE.md). Font and sound credits are in [CREDITS.md](CREDITS.md).

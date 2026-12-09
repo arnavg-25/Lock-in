@@ -163,6 +163,15 @@ Copper plate with four screws, engraved "NIGHT DEPOSITORY", a pit-black mouth wh
 ### Vault door + split-flap countdown
 The door bolts (0.95s, clunk haptic + sound), steps back to 128pt, and copper-on-green split-flap digits cascade to the remaining time.
 
+### Session stage (lock in → locked → result)
+One stage below Home, so the vault door carries through every step:
+- **Lock in:** the door is open. Engraved title "Lock in", the copper instruction "Triple-click the side button, then tap Start.", and a paper setup card that is open the first time. "Take the slip back" is pinned at the bottom.
+- **Locked:** the door bolts (clunk), steps back to 112pt, and the flaps cascade. Below: the course, "Bolted. See you in N.", then in the bottom third "Breaks available: N" and the only control, a "Take a break" plate (disabled at 0, with "Next break in mm:ss").
+- **Result:** a state label with an icon (green "Vault open" or red "Broken"), an engraved one-liner, a plain summary line, and a "Back to the slip" plate. Rising back to Home issues a fresh slip from above.
+
+### Hold-to-confirm
+Holding the chute plate for 1.2 s drops the slip. Twelve haptic steps escalate, and a paper edge slides along the mouth's lip as progress. Releasing early springs back. VoiceOver activates it directly.
+
 ### Index card
 Paper with red header rule, blue ruling, grain, seeded ±1.5° tilt and the paper shadow.
 

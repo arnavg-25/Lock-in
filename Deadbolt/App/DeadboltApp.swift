@@ -1,10 +1,39 @@
+import SwiftData
 import SwiftUI
 
 @main
 struct DeadboltApp: App {
+    let container: ModelContainer
+    @State private var sessions: SessionController
+    @Environment(\.scenePhase) private var scenePhase
+
     init() {
         DeadboltFontFace.registerAll()
         AppearanceSetup.apply()
+
+        let args = ProcessInfo.processInfo.arguments
+        let schema = Schema(DeadboltSchema.models)
+        // `-fixture` (debug): in-memory store with a sample course, for screenshots.
+        let inMemory = args.contains("-fixture")
+        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)
+        do {
+            container = try ModelContainer(for: schema, configurations: config)
+        } catch {
+            fatalError("Could not open the Deadbolt store: \(error)")
+        }
+
+        var lock: LockProvider = GuidedAccessLockProvider()
+        #if DEBUG
+        if args.contains("-simulateLock") {
+            let sim = SimulatedLockProvider()
+            if let i = args.firstIndex(of: "-breakAfter"), args.indices.contains(i + 1) {
+                sim.breakAfter = Double(args[i + 1])
+            }
+            lock = sim
+        }
+        if inMemory { Fixture.seed(container.mainContext) }
+        #endif
+        _sessions = State(initialValue: SessionController(lock: lock, context: container.mainContext))
     }
 
     var body: some Scene {
@@ -12,9 +41,32 @@ struct DeadboltApp: App {
             RootView()
                 .preferredColorScheme(.dark)
                 .tint(Theme.copper)
+                .environment(sessions)
+                .task { await sessions.restore() }
+        }
+        .modelContainer(container)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { sessions.tick() }
         }
     }
 }
+
+#if DEBUG
+/// Screenshot fixture: one course and a session already deposited today.
+enum Fixture {
+    @MainActor
+    static func seed(_ context: ModelContext) {
+        let bio = Course(name: "Biology 201")
+        context.insert(bio)
+        context.insert(Course(name: "Calculus 114"))
+        let done = Session(course: bio, plannedMinutes: 45, breakEveryMinutes: 25,
+                           startedAt: Date.now.addingTimeInterval(-3 * 3600))
+        done.finish(.completed, at: done.endsAt)
+        context.insert(done)
+        try? context.save()
+    }
+}
+#endif
 
 /// UIKit chrome that SwiftUI can't style directly (nav bar title fonts).
 enum AppearanceSetup {

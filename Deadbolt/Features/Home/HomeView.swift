@@ -1,20 +1,28 @@
+import SwiftData
 import SwiftUI
 
 /// Home: the night drop. Fill the deposit slip, drop it into the copper
 /// chute, and the view descends into the vault.
 ///
-/// Phase 1: the drop leads into a session *preview* (door bolts, flaps count).
-/// Phase 2 wires the real lock, persistence and the no-exit rules.
+/// The drop commits the session: the view descends into the vault, where the
+/// lock-in step, the locked countdown and the result live (SessionStageView).
 /// Long-press the wordmark for the hidden Design Lab.
 struct HomeView: View {
     /// Coordinate space shared by the slip and the chute's mouth.
-    static let space = "home"
+    nonisolated static let space = "home"
 
     @Environment(AppRouter.self) private var router
+    @Environment(SessionController.self) private var controller
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicType
 
-    @State private var course = SampleCourses.all[0]
-    @State private var minutes = 45
+    @Query(sort: \Course.createdAt) private var courses: [Course]
+    @Query(sort: \Session.startedAt, order: .reverse) private var sessions: [Session]
+    @AppStorage("slip.course") private var courseID = ""
+    @AppStorage("slip.minutes") private var minutes = 45
+    @AppStorage("slip.breakEvery") private var breakEvery = BreakRules.defaultEvery
+    @State private var showNewCourse = false
+    @State private var showLength = false
 
     // The slip and its trip into the chute.
     @State private var drag: CGSize = .zero
@@ -27,7 +35,6 @@ struct HomeView: View {
     @State private var issueOpacity: Double = 1
 
     // The descent into the vault.
-    @State private var session: PreviewSession?
     @State private var descent: CGFloat = 0
 
     enum FeedStage { case rest, aligning, feeding, gone }
@@ -39,11 +46,11 @@ struct HomeView: View {
                 homeLayer
                     .offset(y: reduceMotion ? 0 : -travel * descent)
                     .opacity(reduceMotion ? 1 - descent : 1)
-                    .allowsHitTesting(session == nil)
-                    .accessibilityHidden(session != nil)
+                    .allowsHitTesting(!controller.isInSession)
+                    .accessibilityHidden(controller.isInSession)
 
-                if let session {
-                    VaultPreviewView(session: session, onEnd: endPreview)
+                if controller.isInSession || descent > 0 {
+                    SessionStageView()
                         .offset(y: reduceMotion ? 0 : travel * (1 - descent))
                         .opacity(reduceMotion ? descent : 1)
                 }
@@ -51,6 +58,15 @@ struct HomeView: View {
         }
         .background(Theme.background.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
+        .onChange(of: controller.isInSession, initial: true) { _, inSession in
+            inSession ? descend() : rise()
+        }
+        .sheet(isPresented: $showNewCourse) {
+            NewCourseSheet(existing: courses) { courseID = $0.id.uuidString }
+        }
+        .sheet(isPresented: $showLength) {
+            LengthSheet(minutes: $minutes)
+        }
         #if DEBUG
         .task {
             // `-dropSlip` drops the slip on launch (screenshots of the vault).
@@ -63,13 +79,17 @@ struct HomeView: View {
 
     // MARK: - Home layer
 
+    @ViewBuilder
     private var homeLayer: some View {
-        // At large accessibility sizes the page no longer fits: scroll
-        // instead of truncating.
-        ViewThatFits(in: .vertical) {
-            homeContent
-            ScrollView { homeContent }
-                .scrollBounceBehavior(.basedOnSize)
+        // Accessibility text sizes scroll; everything else is one fixed page,
+        // so the drop's geometry never depends on a scroll position.
+        Group {
+            if dynamicType.isAccessibilitySize {
+                ScrollView { homeContent }
+                    .scrollBounceBehavior(.basedOnSize)
+            } else {
+                homeContent
+            }
         }
         .coordinateSpace(.named(Self.space))
     }
@@ -85,7 +105,8 @@ struct HomeView: View {
             NightDepositoryChute(
                 readiness: readiness,
                 thud: thud,
-                accessibilityText: "Drop the slip. Bolt \(course) for \(minutes) minutes.",
+                accessibilityText: course.map { "Drop the slip. Bolt \($0.name) for \(minutes) minutes." }
+                    ?? "Drop the slip. Name a course first.",
                 onMouthFrame: { mouthFrame = $0 },
                 action: drop
             )
@@ -117,10 +138,23 @@ struct HomeView: View {
     }
 
     private var slip: some View {
-        DepositSlip(course: $course, minutes: $minutes, courses: SampleCourses.all)
-            // Layout frame: read before any visual transform below.
+        DepositSlip(
+            courses: courses,
+            course: course,
+            onPickCourse: { c in
+                courseID = c.id.uuidString
+                Haptics.shared.flapTick()
+            },
+            onNewCourse: { showNewCourse = true },
+            minutes: $minutes,
+            breakEvery: $breakEvery,
+            onCustomLength: { showLength = true }
+        )
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: {
-                slipFrame = $0
+                // The transforms below wrap this reader, so the frame it sees
+                // includes them. Only the slip at rest defines its home;
+                // reading it mid-flight feeds the motion back into itself.
+                if stage == .rest && drag == .zero && issueOffset == 0 { slipFrame = $0 }
             }
             .scaleEffect(feedScale, anchor: .bottom)
             .rotationEffect(slipRotation)
@@ -138,12 +172,40 @@ struct HomeView: View {
             .accessibilityAction(named: "Drop in the night depository", drop)
     }
 
+    /// The selected course, falling back to the newest one.
+    private var course: Course? {
+        courses.first { $0.id.uuidString == courseID } ?? courses.last
+    }
+
+    private var todayMinutes: Int {
+        let now = Date.now
+        return sessions
+            .filter { $0.status == .completed && StudyDay.isSameDay($0.startedAt, now) }
+            .reduce(0) { $0 + $1.focusedMinutes }
+    }
+
+    @ViewBuilder
     private var today: some View {
-        Text("Nothing in the vault today.")
-            .font(.dbCallout)
-            .foregroundStyle(Theme.textSecondary)
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
+        let total = todayMinutes
+        Group {
+            if total == 0 {
+                Text("Nothing in the vault today.")
+                    .font(.dbCallout)
+                    .foregroundStyle(Theme.textSecondary)
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: Theme.Space.xs) {
+                    Text("Deposited today")
+                        .dbLabelStyle()
+                        .foregroundStyle(Theme.textSecondary)
+                    Text(StudyDay.formatTotal(minutes: total))
+                        .font(.dbMonoStrong)
+                        .foregroundStyle(Theme.copper)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: - Slip geometry
@@ -200,14 +262,14 @@ struct HomeView: View {
     private var slipDrag: some Gesture {
         DragGesture(minimumDistance: 12, coordinateSpace: .named(Self.space))
             .onChanged { value in
-                guard stage == .rest, session == nil else { return }
+                guard stage == .rest, !controller.isInSession else { return }
                 drag = value.translation
                 let ready = readiness >= 1
                 if ready && !wasReady { Haptics.shared.flapTick() }
                 wasReady = ready
             }
             .onEnded { value in
-                guard stage == .rest, session == nil else { return }
+                guard stage == .rest, !controller.isInSession else { return }
                 let now = CGPoint(x: slipFrame.midX + value.translation.width,
                                   y: slipFrame.midY + value.translation.height)
                 let flung = CGPoint(x: slipFrame.midX + value.predictedEndTranslation.width,
@@ -225,8 +287,14 @@ struct HomeView: View {
     // MARK: - The drop
 
     private func drop() {
-        guard stage == .rest, session == nil, mouthFrame.width > 0 else { return }
+        guard stage == .rest, !controller.isInSession, mouthFrame.width > 0 else { return }
         wasReady = false
+        guard course != nil else {
+            // A slip with no course on it bounces back.
+            withAnimation(.spring(duration: 0.45, bounce: 0.12)) { drag = .zero }
+            showNewCourse = true
+            return
+        }
         if reduceMotion {
             withAnimation(.easeOut(duration: 0.2)) {
                 drag = .zero
@@ -255,19 +323,26 @@ struct HomeView: View {
         thud += 1
         Haptics.shared.flapTick()
         Sound.shared.play(.flapTick)
-        session = PreviewSession(course: course, minutes: minutes, start: .now)
-        let descend: Animation = reduceMotion
-            ? .easeInOut(duration: 0.3)
-            : .timingCurve(0.65, 0, 0.35, 1, duration: 0.8).delay(0.12)
-        withAnimation(descend) { descent = 1 }
+        controller.commit(SessionPlan(course: course, minutes: minutes, breakEvery: breakEvery))
     }
 
-    private func endPreview() {
-        let rise: Animation = reduceMotion
+    private func descend() {
+        guard descent == 0 else { return }
+        let animation: Animation = reduceMotion
+            ? .easeInOut(duration: 0.3)
+            : .timingCurve(0.65, 0, 0.35, 1, duration: 0.8).delay(0.12)
+        withAnimation(animation) { descent = 1 }
+    }
+
+    private func rise() {
+        guard descent > 0 else {
+            stage = .rest
+            return
+        }
+        let animation: Animation = reduceMotion
             ? .easeInOut(duration: 0.3)
             : .timingCurve(0.65, 0, 0.35, 1, duration: 0.65)
-        withAnimation(rise) { descent = 0 } completion: {
-            session = nil
+        withAnimation(animation) { descent = 0 } completion: {
             // A fresh slip is issued: it settles into place from above.
             var quiet = Transaction()
             quiet.disablesAnimations = true

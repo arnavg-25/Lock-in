@@ -17,7 +17,7 @@ mkdir -p "$OUT"
 
 SHOTS=("$@")
 if [ ${#SHOTS[@]} -eq 0 ]; then
-  SHOTS=(home session flaps vault cards buttons icons type palette)
+  SHOTS=(home lockin locked broken completed flaps vault cards buttons icons type palette)
 fi
 
 runtime=$(xcrun simctl list runtimes -j | /usr/bin/python3 -c '
@@ -56,15 +56,16 @@ for pair in "se:$SE" "promax:$MAX"; do
   xcrun simctl launch "$udid" "$BUNDLE" >/dev/null; sleep 4
   for shot in "${SHOTS[@]}"; do
     xcrun simctl terminate "$udid" "$BUNDLE" 2>/dev/null || true
-    if [ "$shot" = home ]; then
-      xcrun simctl launch "$udid" "$BUNDLE" >/dev/null
-    elif [ "$shot" = session ]; then
-      # Drop the slip on launch; wait for the descent, bolts and flap cascade.
-      xcrun simctl launch "$udid" "$BUNDLE" -dropSlip >/dev/null
-      sleep 8
-    else
-      xcrun simctl launch "$udid" "$BUNDLE" -designLab "$shot" >/dev/null
-    fi
+    # -fixture: in-memory store with sample courses and one session today.
+    # -simulateLock: stands in for Guided Access (the simulator has none).
+    case "$shot" in
+      home)      xcrun simctl launch "$udid" "$BUNDLE" -fixture >/dev/null ;;
+      lockin)    xcrun simctl launch "$udid" "$BUNDLE" -fixture -dropSlip >/dev/null; sleep 6 ;;
+      locked)    xcrun simctl launch "$udid" "$BUNDLE" -fixture -simulateLock -dropSlip >/dev/null; sleep 9 ;;
+      broken)    xcrun simctl launch "$udid" "$BUNDLE" -fixture -simulateLock -breakAfter 5 -dropSlip >/dev/null; sleep 11 ;;
+      completed) xcrun simctl launch "$udid" "$BUNDLE" -fixture -simulateLock -sessionSeconds 6 -dropSlip >/dev/null; sleep 13 ;;
+      *)         xcrun simctl launch "$udid" "$BUNDLE" -designLab "$shot" >/dev/null ;;
+    esac
     sleep 2.5
     xcrun simctl io "$udid" screenshot --type=png "$OUT/$label-$shot.png" >/dev/null 2>&1
     echo "captured $OUT/$label-$shot.png"
