@@ -40,7 +40,7 @@ struct DepositSlip: View {
 
             Menu {
                 Picker("One break per", selection: $breakEvery) {
-                    ForEach(BreakRules.everyOptions, id: \.self) { Text("Every \($0) min").tag($0) }
+                    ForEach(BreakRules.menuOptions, id: \.self) { Text("Every \($0) min").tag($0) }
                 }
             } label: {
                 HStack(alignment: .firstTextBaseline, spacing: Theme.Space.xxs) {

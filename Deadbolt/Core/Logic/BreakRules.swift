@@ -10,6 +10,15 @@ enum BreakRules {
     static let defaultEvery = 25
     /// Choices offered on the deposit slip.
     static let everyOptions = [15, 20, 25, 30, 45]
+
+    /// Debug builds add a 1-minute interval for on-device break testing.
+    static var menuOptions: [Int] {
+        #if DEBUG
+        [1] + everyOptions
+        #else
+        everyOptions
+        #endif
+    }
     static let breakSeconds = 30
 
     /// Breaks a whole session of `minutes` would earn by its end.
