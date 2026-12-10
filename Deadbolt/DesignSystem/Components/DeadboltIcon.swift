@@ -3,7 +3,7 @@ import SwiftUI
 /// Custom line icons, drawn on a 24-pt grid with one stroke weight, square
 /// caps and mitred joins. Verdigris on dark by default.
 enum DeadboltIcon: String, CaseIterable, Identifiable {
-    case locked, unlocked, cards, drawer, stats, timer, key, back, plus, more
+    case locked, unlocked, cards, drawer, stats, timer, key, back, plus, more, settings
 
     var id: String { rawValue }
 
@@ -19,6 +19,7 @@ enum DeadboltIcon: String, CaseIterable, Identifiable {
         case .back: "Back"
         case .plus: "Add"
         case .more: "More"
+        case .settings: "Settings"
         }
     }
 
@@ -92,6 +93,16 @@ enum DeadboltIcon: String, CaseIterable, Identifiable {
             for x in [5.0, 12.0, 19.0] {
                 p.addRect(CGRect(x: x - 1, y: 11, width: 2, height: 2))
             }
+        case .settings:
+            // A safe dial: ring, eight ticks, a pointer.
+            p.addEllipse(in: CGRect(x: 6, y: 6, width: 12, height: 12))
+            for i in 0..<8 {
+                let a = Double(i) * .pi / 4
+                p.move(to: CGPoint(x: 12 + cos(a) * 8.5, y: 12 + sin(a) * 8.5))
+                p.addLine(to: CGPoint(x: 12 + cos(a) * 10.5, y: 12 + sin(a) * 10.5))
+            }
+            p.move(to: CGPoint(x: 12, y: 12))
+            p.addLine(to: CGPoint(x: 12, y: 8))
         }
         return p
     }

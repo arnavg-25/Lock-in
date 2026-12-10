@@ -2,10 +2,10 @@
 """Cut the static font instances Deadbolt bundles from the OFL variable fonts.
 
 Sources (all SIL Open Font License 1.1, from github.com/google/fonts):
-  ofl/bodonimoda/BodoniModa[opsz,wght].ttf      -> tools/.cache/BodoniModa.ttf
   ofl/jetbrainsmono/JetBrainsMono[wght].ttf     -> tools/.cache/JetBrainsMono.ttf
 
-UI text uses the system face (SF Pro), so it is not bundled.
+UI text uses the system face (SF Pro), so it is not bundled. Zilla Slab
+(ofl/zillaslab) ships as published static files, so it needs no cutting.
 
 Usage (from the repo root):
   python3 -m venv tools/.venv && tools/.venv/bin/pip install fonttools
@@ -26,18 +26,14 @@ OUT = ROOT / "Deadbolt" / "Resources" / "Fonts"
 
 # (source, family, style, postscript, axis locations)
 INSTANCES = [
-    ("BodoniModa.ttf", "Bodoni Moda Deadbolt", "Bold", "BodoniModaDeadbolt-Bold",
-     {"wght": 700, "opsz": 28}),
-    ("BodoniModa.ttf", "Bodoni Moda Deadbolt", "Black", "BodoniModaDeadbolt-Black",
-     {"wght": 900, "opsz": 96}),
     ("JetBrainsMono.ttf", "JetBrains Mono Deadbolt", "Medium", "JetBrainsMonoDeadbolt-Medium",
      {"wght": 500}),
     ("JetBrainsMono.ttf", "JetBrains Mono Deadbolt", "ExtraBold", "JetBrainsMonoDeadbolt-ExtraBold",
      {"wght": 800}),
 ]
 
-# Static OFL files shipped unchanged (none at the moment).
-COPIES: list[str] = []
+# Static OFL files shipped unchanged: Zilla Slab Bold and SemiBold.
+COPIES: list[str] = ["ZillaSlab-Bold.ttf", "ZillaSlab-SemiBold.ttf"]
 
 
 def set_names(font: TTFont, family: str, style: str, postscript: str) -> None:

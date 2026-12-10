@@ -218,7 +218,7 @@ private struct CourseSwitcher: View {
                             Text(c.name)
                                 .font(.dbBodyStrong)
                                 .lineLimit(1)
-                                .foregroundStyle(on ? Theme.ink : Theme.textSecondary)
+                                .foregroundStyle(on ? Theme.onAccent : Theme.textSecondary)
                                 .padding(.horizontal, Theme.Space.m)
                                 .frame(minHeight: 40)
                                 .background(on ? Theme.verdigris : .clear,
@@ -284,7 +284,7 @@ private struct BoxWells: View {
                 RoundedRectangle(cornerRadius: 4, style: .continuous)
                     .fill(Theme.recess)
                     .overlay(alignment: .top) {
-                        Rectangle().fill(Color.black).frame(height: 8)
+                        Rectangle().fill(Theme.recessWall).frame(height: 8)
                             .clipShape(UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4))
                     }
             )

@@ -20,15 +20,15 @@ colors:
   card-blue: "#7FA6C9"
 typography:
   display:
-    fontFamily: "Bodoni Moda Deadbolt Black (OFL, bundled)"
+    fontFamily: "Zilla Slab Bold (OFL, bundled)"
     fontSize: "40pt, scales with largeTitle"
     fontWeight: 900
   title:
-    fontFamily: "Bodoni Moda Deadbolt Bold"
+    fontFamily: "Zilla Slab Bold / SemiBold"
     fontSize: "30pt, scales with title"
     fontWeight: 700
   heading:
-    fontFamily: "Bodoni Moda Deadbolt Bold"
+    fontFamily: "Zilla Slab Bold / SemiBold"
     fontSize: "22pt, scales with title3"
     fontWeight: 700
   body:
@@ -126,7 +126,7 @@ Key characteristics:
 
 ## Typography
 
-- **Engraved (Bodoni Moda, Black/Bold):** the wordmark, screen titles, section headings, words cast into a plate ("NIGHT DEPOSITORY", uppercase, tracked).
+- **Engraved (Zilla Slab, Black/Bold):** the wordmark, screen titles, section headings, words cast into a plate ("NIGHT DEPOSITORY", uppercase, tracked).
 - **UI (SF Pro, system):** all body copy, buttons, form labels and filled-in values. Follows Dynamic Type natively.
 - **Mono (JetBrains Mono):** timers, minutes, counts. Every measurement and nothing else.
 - Labels: caption weight semibold, uppercase, tracking 1.4 (`.dbLabelStyle()`), used as form field names, never as a kicker above a heading.
@@ -192,16 +192,22 @@ Card editor: front and back fields on a paper panel. Adding keeps the sheet open
 - **Result:** "BREAK OVER", the score ticks up like an odometer in the counter face (under 600 ms; instant with Reduce Motion), a one-line summary, and "Back in the vault". No play again.
 
 ### Stats ("Your keys", key chain)
-Opened by tapping the streak at the top right of Home (mono number, verdigris once today counts). Bodoni "Your keys"; a 64pt verdigris counter streak with "day streak"; the last 14 days as interlocking chain links (kept verdigris, missed bottle-green, today dashed until kept; links fill in left to right, 30 ms apart, instant with Reduce Motion); the master-key plate (paper key drawing, "Level N · Rank", mono XP, verdigris bar); "This week" Swift Charts bars (bottle-green, today verdigris, Chicago days); a totals line (banked, sessions, % kept); the Key board: achievements as paper key tags with a punched hole, locked tags dashed; tapping a tag flips it to show what it was for, when, or what is left.
+Opened by tapping the streak at the top right of Home (mono number, verdigris once today counts). Zilla Slab "Your keys"; a 64pt verdigris counter streak with "day streak"; the last 14 days as interlocking chain links (kept verdigris, missed bottle-green, today dashed until kept; links fill in left to right, 30 ms apart, instant with Reduce Motion); the master-key plate (paper key drawing, "Level N · Rank", mono XP, verdigris bar); "This week" Swift Charts bars (bottle-green, today verdigris, Chicago days); a totals line (banked, sessions, % kept); the Key board: achievements as paper key tags with a punched hole, locked tags dashed; tapping a tag flips it to show what it was for, when, or what is left.
 
 ### Result progress ledger
 Under the session result: "+N XP" in mono verdigris (with the vault bonus noted), "Level N" or "Level up: N", the XP bar filling over 0.5 s, the rank and XP to the next level, and one "Earned: <achievement>" line per new achievement.
+
+### Light appearance (the vault by day)
+Every token in Theme has a day and a night value. Day: ground #EDE8DC, fittings #D5E3DB (lower flap leaf #C8D9CF), recess #C9D2CC with a #AEB9B2 upper wall, paper #FBF7EC, steel #737B81, text #1B1B1B / #4C5550, verdigris #2E6B5B (deep #1E4A3F) with paper text on verdigris plates (`Theme.onAccent`), red #B02E33, green #1C7049, softer cast shadow (18%). The chute's slot stays pit-black in both. Contrast pairs for both appearances are unit-tested.
+
+### Settings sheet
+Gear (drawn safe-dial icon) beside the catalog drawer on Home. "Appearance" segmented control (Match iPhone / Light / Dark), then "Leaving Guided Access": triple-click, passcode, End, and the force-restart fallback.
 
 ## Do's and Don'ts
 
 ### Do:
 - Do start every session with a physical act (the drop) and let the screen move with it.
-- Do keep numbers in mono and words in SF Pro; reserve Bodoni for engraving.
+- Do keep numbers in mono and words in SF Pro; reserve Zilla Slab for engraving.
 - Do honour Reduce Motion: drops, descents and flaps become fades and instant swaps.
 - Do label synthetic sample data in code and replace it before release.
 

@@ -12,7 +12,7 @@
       "unlocked-green": { "role": "state: unlocked", "pairedWith": "word or icon" }
     },
     "typographyMeta": {
-      "engraved": "Bodoni Moda (OFL), wordmark, titles, words cast into plates",
+      "engraved": "Zilla Slab (OFL), wordmark, titles, words cast into plates",
       "ui": "SF Pro system, Dynamic Type",
       "mono": "JetBrains Mono (OFL), numbers only"
     },

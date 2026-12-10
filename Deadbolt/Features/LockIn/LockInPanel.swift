@@ -76,7 +76,7 @@ struct LockInPanel: View {
                     step(1, "Settings › Accessibility › Guided Access: turn it on.")
                     step(2, "Passcode Settings › Set Guided Access Passcode. Pick one you won't type on reflex, or have a friend set it.")
                     step(3, "In the same screen, turn Face ID off. A glance shouldn't let you out.")
-                    step(4, "Come back here and triple-click. Optional: Options › Time Limit → \(plan.minutes) min, so it lets you out on its own.")
+                    step(4, "Come back here and triple-click. To leave later, triple-click again, enter the passcode and tap End.")
                 }
                 .padding(.vertical, Theme.Space.s)
                 .transition(.opacity)

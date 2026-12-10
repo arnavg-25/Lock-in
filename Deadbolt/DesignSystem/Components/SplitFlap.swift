@@ -188,7 +188,7 @@ private struct Leaf: View {
             .frame(width: size.width, height: h)
             .background(
                 // Top leaf catches a touch more light than the bottom.
-                half == .top ? Theme.surface : Color(hex: Palette.bottleGreenDeep)
+                half == .top ? Theme.surface : Theme.surfaceDeep
             )
             .frame(width: size.width, height: h / 2, alignment: half == .top ? .top : .bottom)
             .clipped()

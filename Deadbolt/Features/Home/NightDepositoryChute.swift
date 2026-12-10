@@ -83,7 +83,7 @@ private struct ChutePlate: View {
                 .font(.dbHeading)
                 .textCase(.uppercase)
                 .tracking(2)
-                .foregroundStyle(Theme.ink)
+                .foregroundStyle(Theme.onAccent)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .accessibilityHidden(true)
@@ -98,7 +98,7 @@ private struct ChutePlate: View {
 
             Text("Drag the slip in, or hold to drop")
                 .font(.dbCallout)
-                .foregroundStyle(Theme.ink)
+                .foregroundStyle(Theme.onAccent)
                 .multilineTextAlignment(.center)
                 .accessibilityHidden(true)
         }
@@ -137,7 +137,7 @@ private struct Mouth: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: 4, style: .continuous)
-            .fill(Theme.recess)
+            .fill(Color(hex: Palette.pit))
             .overlay(alignment: .top) {
                 // The well's shadowed upper wall.
                 Rectangle().fill(Color.black).frame(height: 8)

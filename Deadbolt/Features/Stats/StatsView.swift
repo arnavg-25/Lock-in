@@ -164,11 +164,11 @@ private struct KeyDrawing: View {
         Canvas { ctx, size in
             let h = size.height, w = size.width
             let bow = Path(ellipseIn: CGRect(x: 2, y: 2, width: h - 4, height: h - 4))
-            ctx.stroke(bow, with: .color(Theme.paper), lineWidth: 4)
+            ctx.stroke(bow, with: .color(Theme.textPrimary), lineWidth: 4)
             var shank = Path(CGRect(x: h - 2, y: h / 2 - 2, width: w - h, height: 4))
             shank.addRect(CGRect(x: w - 12, y: h / 2, width: 4, height: h / 2 - 2))
             shank.addRect(CGRect(x: w - 4, y: h / 2, width: 4, height: h / 2 - 5))
-            ctx.fill(shank, with: .color(Theme.paper))
+            ctx.fill(shank, with: .color(Theme.textPrimary))
         }
         .accessibilityHidden(true)
     }

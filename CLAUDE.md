@@ -22,6 +22,7 @@ Screenshots (iPhone SE + 16 Pro Max, written to `screenshots/`):
 ```bash
 tools/screenshots.sh            # default shots
 tools/screenshots.sh flaps vault  # specific Design Lab sections
+tools/screenshots.sh home-light   # any shot + "-light" captures Light appearance
 ```
 Regenerate assets (needs a Python venv with fontTools in `tools/.venv`):
 - `tools/make_fonts.py` cuts static font instances.
@@ -34,7 +35,7 @@ Debug-only launch args:
 - `-simulateLock` stands in for Guided Access, which the simulator lacks: arming engages it after 1.5 s.
 - `-breakAfter N` drops the simulated lock N seconds in, producing a broken session.
 - `-sessionSeconds N` shortens every session to N seconds.
-- `-stats` opens Stats. `-catalog` opens the Card Catalog. `-showLength` opens the length sheet.
+- `-showSettings` opens Settings. `-stats` opens Stats. `-catalog` opens the Card Catalog. `-showLength` opens the length sheet.
 - `-breakGame <picker|rapidFire|trueFalse|match|lockPick|combination|ledger>` (with `-simulateLock -dropSlip`) opens a break on the sample course; add `-breakResult` for the result screen.
 - Debug builds also offer 1- and 5-minute lengths in the custom-length sheet, for on-device testing.
 

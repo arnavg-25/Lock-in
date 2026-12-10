@@ -19,6 +19,7 @@ struct HomeView: View {
     @Query(sort: \Course.createdAt) private var courses: [Course]
     @Query(sort: \Session.startedAt, order: .reverse) private var sessions: [Session]
     @AppStorage("slip.course") private var courseID = ""
+    @State private var showSettings = false
     @AppStorage("slip.minutes") private var minutes = 45
     @AppStorage("slip.breakEvery") private var breakEvery = BreakRules.defaultEvery
     @State private var showNewCourse = false
@@ -61,6 +62,7 @@ struct HomeView: View {
         .onChange(of: controller.isInSession, initial: true) { _, inSession in
             inSession ? descend() : rise()
         }
+        .sheet(isPresented: $showSettings) { SettingsSheet() }
         .sheet(isPresented: $showNewCourse) {
             NewCourseSheet(existing: courses) { courseID = $0.id.uuidString }
         }
@@ -72,6 +74,8 @@ struct HomeView: View {
             // `-dropSlip` drops the slip on launch (screenshots of the vault).
             // `-showLength` opens the length sheet (screenshots).
             if ProcessInfo.processInfo.arguments.contains("-showLength") { showLength = true }
+            // `-showSettings` opens Settings (screenshots).
+            if ProcessInfo.processInfo.arguments.contains("-showSettings") { showSettings = true }
             guard ProcessInfo.processInfo.arguments.contains("-dropSlip") else { return }
             try? await Task.sleep(for: .milliseconds(600))
             drop()
@@ -122,34 +126,45 @@ struct HomeView: View {
     }
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text("Deadbolt")
-                .font(.dbDisplay)
-                .foregroundStyle(Theme.verdigris)
-                .accessibilityAddTraits(.isHeader)
-                .onLongPressGesture(minimumDuration: 0.8) {
-                    Haptics.shared.press()
-                    router.path.append(.designLab(section: nil))
+        VStack(alignment: .leading, spacing: Theme.Space.xxs) {
+            HStack(alignment: .center) {
+                Text("Deadbolt")
+                    .font(.dbDisplay)
+                    .foregroundStyle(Theme.verdigris)
+                    .accessibilityAddTraits(.isHeader)
+                    .onLongPressGesture(minimumDuration: 0.8) {
+                        Haptics.shared.press()
+                        router.path.append(.designLab(section: nil))
+                    }
+                    .accessibilityAction(named: "Open Design Lab") {
+                        router.path.append(.designLab(section: nil))
+                    }
+                Spacer()
+                Button {
+                    showSettings = true
+                } label: {
+                    IconView(icon: .settings, size: 24)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
-                .accessibilityAction(named: "Open Design Lab") {
-                    router.path.append(.designLab(section: nil))
+                .accessibilityLabel("Settings")
+                .accessibilityHint("Appearance and Guided Access help")
+                Button {
+                    router.path.append(.catalog)
+                } label: {
+                    IconView(icon: .drawer, size: 26)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
-            Spacer()
-            streakButton
-            Button {
-                router.path.append(.catalog)
-            } label: {
-                IconView(icon: .drawer, size: 26)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+                .accessibilityLabel("Card Catalog")
+                .accessibilityHint("Your courses and flashcards")
             }
-            .accessibilityLabel("Card Catalog")
-            .accessibilityHint("Your courses and flashcards")
+            streakButton
         }
         .padding(.top, Theme.Space.m)
     }
 
-    /// Streak, top right. Verdigris once today's session keeps it; opens Stats.
+    /// Streak, under the wordmark. Verdigris once today's session keeps it; opens Stats.
     private var streakButton: some View {
         let records = sessions.compactMap(\.record)
         let now = Date.now
@@ -158,16 +173,17 @@ struct HomeView: View {
         return Button {
             router.path.append(.stats)
         } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
+            HStack(alignment: .firstTextBaseline, spacing: Theme.Space.xxs) {
                 Text("\(streak)")
                     .font(.dbMonoStrong)
                     .foregroundStyle(kept ? Theme.verdigris : Theme.textPrimary)
-                Text(streak == 1 ? "day" : "days")
-                    .font(.dbCaption)
+                Text("day streak")
+                    .font(.dbCallout)
                     .foregroundStyle(Theme.textSecondary)
+                IconView(icon: .back, size: 12, color: Theme.textSecondary)
+                    .rotationEffect(.degrees(180))
             }
-            .padding(.horizontal, Theme.Space.xs)
-            .frame(minWidth: 44, minHeight: 44)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .accessibilityLabel("\(streak)-day streak")

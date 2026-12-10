@@ -4,12 +4,12 @@ import SwiftUI
 /// The bundled OFL faces (tools/make_fonts.py). UI copy uses the system
 /// face (SF Pro), which follows Dynamic Type natively.
 ///
-/// - Bodoni Moda: engraved banknote / vault-plate lettering. Wordmark,
-///   screen titles, the words cast into verdigris.
+/// - Zilla Slab: stamped bank-ledger lettering. Wordmark, screen titles,
+///   the words cast into verdigris. Sturdy strokes that stay legible on dark.
 /// - JetBrains Mono: timers, counts and every number that is a measurement.
 enum DeadboltFontFace: String, CaseIterable {
-    case engravedBold = "BodoniModaDeadbolt-Bold"
-    case engravedBlack = "BodoniModaDeadbolt-Black"
+    case engravedBold = "ZillaSlab-Bold"
+    case engravedSemibold = "ZillaSlab-SemiBold"
     case monoMedium = "JetBrainsMonoDeadbolt-Medium"
     case monoExtraBold = "JetBrainsMonoDeadbolt-ExtraBold"
 
@@ -35,14 +35,14 @@ extension Font {
         .custom(f.rawValue, size: size, relativeTo: style)
     }
 
-    // MARK: Engraved (Bodoni Moda)
+    // MARK: Engraved (Zilla Slab)
 
     /// The wordmark and the one engraved word on a screen.
-    static let dbDisplay = face(.engravedBlack, 40, .largeTitle)
+    static let dbDisplay = face(.engravedBold, 40, .largeTitle)
     /// Screen titles.
     static let dbTitle = face(.engravedBold, 30, .title)
     /// Section headings and plate lettering.
-    static let dbHeading = face(.engravedBold, 22, .title3)
+    static let dbHeading = face(.engravedSemibold, 22, .title3)
 
     // MARK: UI (SF Pro, system)
 

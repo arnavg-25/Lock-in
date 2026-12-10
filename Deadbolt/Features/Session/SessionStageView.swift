@@ -285,10 +285,11 @@ private struct ResultPanel: View {
             Spacer(minLength: Theme.Space.l)
 
             if UIAccessibility.isGuidedAccessEnabled {
-                Text("Triple-click the side button and enter your passcode to leave Guided Access.")
+                Text("To leave: triple-click the side button, enter your Guided Access passcode, then tap **End** at the top left. iOS doesn't let apps end it for you.")
                     .font(.dbCallout)
                     .foregroundStyle(Theme.textPrimary)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
             Button("Back to the slip", action: onDone)

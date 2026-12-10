@@ -50,7 +50,7 @@ private struct PlateButtonBody: View {
     private var label: Color {
         guard isEnabled else { return Theme.textSecondary }
         switch kind {
-        case .primary, .danger: return Theme.ink
+        case .primary, .danger: return Theme.onAccent
         case .secondary: return Theme.textPrimary
         }
     }

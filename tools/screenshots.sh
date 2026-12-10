@@ -54,13 +54,17 @@ for pair in "se:$SE" "promax:$MAX"; do
   xcrun simctl install "$udid" "$APP"
   # Warm launch once: the first cold start after install is slow.
   xcrun simctl launch "$udid" "$BUNDLE" >/dev/null; sleep 4
-  for shot in "${SHOTS[@]}"; do
+  for name in "${SHOTS[@]}"; do
     xcrun simctl terminate "$udid" "$BUNDLE" 2>/dev/null || true
+    # A "-light" suffix captures the same shot in Light appearance.
+    shot=${name%-light}
+    if [ "$shot" != "$name" ]; then xcrun simctl ui "$udid" appearance light; else xcrun simctl ui "$udid" appearance dark; fi
     # -fixture: in-memory store with sample courses and one session today.
     # -simulateLock: stands in for Guided Access (the simulator has none).
     case "$shot" in
       home)      xcrun simctl launch "$udid" "$BUNDLE" -fixture >/dev/null ;;
       length)    xcrun simctl launch "$udid" "$BUNDLE" -fixture -showLength >/dev/null; sleep 2 ;;
+      settings)  xcrun simctl launch "$udid" "$BUNDLE" -fixture -showSettings >/dev/null; sleep 2 ;;
       stats)     xcrun simctl launch "$udid" "$BUNDLE" -fixture -stats >/dev/null; sleep 2 ;;
       catalog)   xcrun simctl launch "$udid" "$BUNDLE" -fixture -catalog >/dev/null; sleep 2 ;;
       lockin)    xcrun simctl launch "$udid" "$BUNDLE" -fixture -dropSlip >/dev/null; sleep 6 ;;
@@ -73,7 +77,7 @@ for pair in "se:$SE" "promax:$MAX"; do
       *)         xcrun simctl launch "$udid" "$BUNDLE" -designLab "$shot" >/dev/null ;;
     esac
     sleep 2.5
-    xcrun simctl io "$udid" screenshot --type=png "$OUT/$label-$shot.png" >/dev/null 2>&1
-    echo "captured $OUT/$label-$shot.png"
+    xcrun simctl io "$udid" screenshot --type=png "$OUT/$label-$name.png" >/dev/null 2>&1
+    echo "captured $OUT/$label-$name.png"
   done
 done

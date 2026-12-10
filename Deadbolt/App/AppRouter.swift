@@ -30,6 +30,7 @@ final class AppRouter {
 
 struct RootView: View {
     @State private var router = AppRouter()
+    @AppStorage(AppearanceChoice.storageKey) private var appearance = AppearanceChoice.system.rawValue
 
     var body: some View {
         NavigationStack(path: $router.path) {
@@ -46,5 +47,6 @@ struct RootView: View {
                 }
         }
         .environment(router)
+        .preferredColorScheme((AppearanceChoice(rawValue: appearance) ?? .system).colorScheme)
     }
 }

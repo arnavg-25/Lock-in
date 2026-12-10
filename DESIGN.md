@@ -20,15 +20,15 @@ colors:
   card-blue: "#7FA6C9"
 typography:
   display:
-    fontFamily: "Bodoni Moda Deadbolt Black (OFL, bundled)"
+    fontFamily: "Zilla Slab Bold (OFL, bundled)"
     fontSize: "40pt, scales with largeTitle"
     fontWeight: 900
   title:
-    fontFamily: "Bodoni Moda Deadbolt Bold"
+    fontFamily: "Zilla Slab Bold / SemiBold"
     fontSize: "30pt, scales with title"
     fontWeight: 700
   heading:
-    fontFamily: "Bodoni Moda Deadbolt Bold"
+    fontFamily: "Zilla Slab Bold / SemiBold"
     fontSize: "22pt, scales with title3"
     fontWeight: 700
   body:
@@ -95,7 +95,7 @@ components:
 <!-- impeccable:design-map -->
 Name: Deadbolt
 Colors: primary accent, the one hardware plate: verdigris #7FBFAE; fittings, panels, flap leaves: bottle-green #1E3A2F; ground: vault-black #121416; the user's words: slips, cards: paper #EFE6D2 (+2 more in the sidecar)
-Fonts: Bodoni Moda Deadbolt Black (OFL (display); Bodoni Moda Deadbolt Bold (title, heading); SF Pro (system) (body, fill-in, label); JetBrains Mono Deadbolt (OFL (mono)
+Fonts: Zilla Slab Bold (OFL) (display, title); Zilla Slab SemiBold (heading); SF Pro (system) (body, fill-in, label); JetBrains Mono Deadbolt (OFL (mono)
 Spacing: xxs 4pt, xs 8pt, s 12pt, m 16pt, l 24pt, xl 32pt, xxl 48pt
 Radius: none 0pt, tight 2pt, cell 3pt, plate 6pt
 Elevation:
@@ -110,9 +110,10 @@ Don't:
 - Don't use glass, gradients, SF Symbols in chrome, or emoji icons.
 Do:
 - Do start every session with a physical act (the drop) and let the screen move with it.
-- Do keep numbers in mono and words in SF Pro; reserve Bodoni for engraving.
+- Do keep numbers in mono and words in SF Pro; reserve Zilla Slab for engraving.
 - Do honour Reduce Motion: drops, descents and flaps become fades and instant swaps.
 - Do label synthetic sample data in code and replace it before release.
+- Do pair every colour with a light value (DayPalette): pale banking hall ground #EDE8DC, pale green fittings #D5E3DB, deep verdigris #2E6B5B as the accent with paper text on plates. Settings → Appearance: Match iPhone / Light / Dark.
 - Do keep a break inside the vault: it shrinks the door, never leaves the locked stage, and ends on its own after 30 s.
 Components (full file): plates, deposit slip, chute, vault door + flaps, session stage, hold-to-confirm, index card, line icons, Card Catalog, card editor, break flow, Stats (key chain), result progress ledger.
 Full: .impeccable/design-full.md (read a section when you need its detail)

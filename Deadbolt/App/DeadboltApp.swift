@@ -40,7 +40,6 @@ struct DeadboltApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
-                .preferredColorScheme(.dark)
                 .tint(Theme.verdigris)
                 .environment(sessions)
                 .task { await sessions.restore() }

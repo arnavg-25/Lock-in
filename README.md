@@ -21,7 +21,7 @@ Built with SwiftUI for iOS 17+. It has no accounts, no network and no third-part
 3. **Lock in:** triple-click the side button, then tap **Start**. The timer starts the moment Guided Access does. Before that, "Take the slip back" cancels and nothing is recorded.
 4. While locked, the app shows the countdown, the course and "Breaks available". There is no end-early button.
    **Take a break** opens a picker of six 30-second games. Study games use only this course's cards (Rapid Fire, True or False, Match; they need 4+ cards). Brain games need none (Lock Pick, Combination, Ledger). The session clock keeps running during a break.
-5. **Ending:** when the timer hits zero the vault opens. Triple-click and enter your Guided Access passcode to leave. If you leave Guided Access before the end, the session counts as **broken**.
+5. **Ending:** when the timer hits zero the vault opens. Triple-click, enter your Guided Access passcode, and tap **End** (top left). iOS doesn't let an app end Guided Access on a personal iPhone (only on supervised, managed devices), so this step is always yours. Forgot the passcode? Force-restart the phone. If you leave Guided Access before the end, the session counts as **broken**.
 
 The timer runs on stored start and end times, so it survives screen lock, backgrounding and relaunch.
 
@@ -29,7 +29,6 @@ The timer runs on stored start and end times, so it survives screen lock, backgr
 1. Settings → Accessibility → Guided Access → **On**.
 2. Passcode Settings → **Set Guided Access Passcode**. Pick one you won't type on reflex, or have a friend set it.
 3. In Passcode Settings, turn **Face ID off**. Otherwise a glance lets you out.
-4. Optional, per session: after the triple-click, tap **Options → Time Limit** and set it to the session length, so Guided Access ends on its own. A time limit that ends a few seconds before Deadbolt's timer still counts as completed.
 
 If the triple-click opens a menu instead, another accessibility shortcut is also assigned. Pick Guided Access from the menu, or remove the others in Settings → Accessibility → Accessibility Shortcut.
 
@@ -38,6 +37,9 @@ If the triple-click opens a menu instead, another accessibility shortcut is also
 - **Levels:** each takes 60 XP more than the last (level 2 at 60, level 5 at 600), each with a rank from Teller up to Master of the Vault.
 - **Streak:** days (America/Chicago) with at least one completed session. A broken session doesn't count, and doesn't reset it.
 - **Stats:** tap the streak at the top right of Home. The chain shows the last 14 days, the key shows your level, then this week's minutes, totals, and 12 achievements (tap a tag to see what it's for).
+
+## Appearance
+The gear on Home opens Settings: **Match iPhone**, **Light** or **Dark**.
 
 ## Cards
 Tap the drawer icon on Home to open the **Card Catalog**. Each course has five Leitner boxes (New → Known). Cards you miss in a game drop back to New and come up more often; cards you know move up a box.
@@ -48,7 +50,7 @@ Tap the drawer icon on Home to open the **Card Catalog**. Each course has five L
 ### Trade-offs of the free build
 - Guided Access holds back notifications until you leave it. The "vault open" notification shows up then.
 - **Emergency SOS and incoming calls during Guided Access:** not yet tested on a device. Results will be recorded here after the Phase 2 phone test.
-- The paid-account build (Phase 5) will use Screen Time shields instead, which keep Phone and Messages usable.
+- Screen Time shields (which would keep Phone and Messages usable and need no triple-click) require a paid Apple Developer account. This build doesn't use them.
 
 ## Development
 Commands are in [CLAUDE.md](CLAUDE.md). Font and sound credits are in [CREDITS.md](CREDITS.md).

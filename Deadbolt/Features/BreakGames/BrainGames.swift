@@ -97,9 +97,9 @@ private struct Dial: View {
             var p = Path()
             p.move(to: c)
             p.addLine(to: CGPoint(x: c.x + cos(a) * R * 0.95, y: c.y + sin(a) * R * 0.95))
-            ctx.stroke(p, with: .color(Theme.paper), style: StrokeStyle(lineWidth: 4, lineCap: .round))
+            ctx.stroke(p, with: .color(Theme.textPrimary), style: StrokeStyle(lineWidth: 4, lineCap: .round))
             let hub = R * 0.1
-            ctx.fill(Path(ellipseIn: CGRect(x: c.x - hub, y: c.y - hub, width: 2 * hub, height: 2 * hub)), with: .color(Theme.paper))
+            ctx.fill(Path(ellipseIn: CGRect(x: c.x - hub, y: c.y - hub, width: 2 * hub, height: 2 * hub)), with: .color(Theme.textPrimary))
         }
     }
 }
@@ -139,7 +139,7 @@ struct CombinationGame: View {
                         Button { tap(i) } label: {
                             Text("\(i + 1)")
                                 .font(.dbMonoStrong)
-                                .foregroundStyle(lit == i ? Theme.ink : Theme.textPrimary)
+                                .foregroundStyle(lit == i ? Theme.onAccent : Theme.textPrimary)
                                 .frame(width: s * 0.2, height: s * 0.2)
                                 .background(Circle().fill(lit == i ? Theme.verdigris : Theme.surface))
                                 .overlay(Circle().strokeBorder(Theme.borderStrong.opacity(0.4), lineWidth: 1))
