@@ -17,7 +17,7 @@ mkdir -p "$OUT"
 
 SHOTS=("$@")
 if [ ${#SHOTS[@]} -eq 0 ]; then
-  SHOTS=(home length lockin locked broken completed flaps vault cards buttons icons type palette)
+  SHOTS=(home catalog length lockin locked broken completed picker rapidFire trueFalse match lockPick combination ledger breakresult flaps vault cards buttons icons type palette)
 fi
 
 runtime=$(xcrun simctl list runtimes -j | /usr/bin/python3 -c '
@@ -61,10 +61,14 @@ for pair in "se:$SE" "promax:$MAX"; do
     case "$shot" in
       home)      xcrun simctl launch "$udid" "$BUNDLE" -fixture >/dev/null ;;
       length)    xcrun simctl launch "$udid" "$BUNDLE" -fixture -showLength >/dev/null; sleep 2 ;;
+      catalog)   xcrun simctl launch "$udid" "$BUNDLE" -fixture -catalog >/dev/null; sleep 2 ;;
       lockin)    xcrun simctl launch "$udid" "$BUNDLE" -fixture -dropSlip >/dev/null; sleep 6 ;;
       locked)    xcrun simctl launch "$udid" "$BUNDLE" -fixture -simulateLock -dropSlip >/dev/null; sleep 9 ;;
       broken)    xcrun simctl launch "$udid" "$BUNDLE" -fixture -simulateLock -breakAfter 5 -dropSlip >/dev/null; sleep 11 ;;
       completed) xcrun simctl launch "$udid" "$BUNDLE" -fixture -simulateLock -sessionSeconds 6 -dropSlip >/dev/null; sleep 13 ;;
+      picker|rapidFire|trueFalse|match|lockPick|combination|ledger)
+                 xcrun simctl launch "$udid" "$BUNDLE" -fixture -simulateLock -dropSlip -breakGame "$shot" >/dev/null; sleep 11 ;;
+      breakresult) xcrun simctl launch "$udid" "$BUNDLE" -fixture -simulateLock -dropSlip -breakGame ledger -breakResult >/dev/null; sleep 11 ;;
       *)         xcrun simctl launch "$udid" "$BUNDLE" -designLab "$shot" >/dev/null ;;
     esac
     sleep 2.5

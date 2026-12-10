@@ -59,7 +59,9 @@ struct SessionStageView: View {
     private var doorSize: CGFloat {
         switch controller.phase {
         case .idle, .lockIn: return min(200, max(110, width * 0.42))
-        case .locked: return settled ? 112 : min(260, max(120, width * 0.7))
+        case .locked:
+            if controller.breakStage != nil { return 64 }
+            return settled ? 112 : min(260, max(120, width * 0.7))
         case .result: return 112
         }
     }
@@ -109,9 +111,55 @@ private struct LockedPanel: View {
     let width: CGFloat
     let showTime: Bool
 
-    @State private var noteShown = false
+    @Environment(SessionController.self) private var controller
+    private var breakStage: BreakStage? {
+        get { controller.breakStage }
+        nonmutating set { controller.breakStage = newValue }
+    }
 
     var body: some View {
+        if let breakStage {
+            BreakView(
+                stage: breakStage,
+                cards: controller.sessionCards(),
+                courseName: session.courseName,
+                onPick: { kind in
+                    guard controller.startBreak(kind) else { self.breakStage = nil; return }
+                    Haptics.shared.clunk()
+                    withAnimation(.easeOut(duration: 0.2)) { self.breakStage = .playing(kind) }
+                },
+                onCancel: { withAnimation(.easeOut(duration: 0.2)) { self.breakStage = nil } },
+                onEnd: { kind, score in
+                    controller.recordBreak(kind, score: score)
+                    withAnimation(.easeOut(duration: 0.2)) { self.breakStage = .result(kind, score: score) }
+                },
+                onDone: { withAnimation(.easeOut(duration: 0.2)) { self.breakStage = nil } }
+            )
+            .transition(.opacity)
+        } else {
+            clock
+                .transition(.opacity)
+                #if DEBUG
+                .onAppear(perform: debugOpenBreak)
+                #endif
+        }
+    }
+
+    #if DEBUG
+    private func debugOpenBreak() {
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "-breakGame"), breakStage == nil else { return }
+        let value = i + 1 < args.count ? args[i + 1] : "picker"
+        if let kind = GameKind(rawValue: value) {
+            if args.contains("-breakResult") { breakStage = .result(kind, score: 7) }
+            else { _ = controller.startBreak(kind); breakStage = .playing(kind) }
+        } else {
+            breakStage = .picking
+        }
+    }
+    #endif
+
+    private var clock: some View {
         TimelineView(.periodic(from: session.startedAt, by: 1)) { context in
             let now = context.date
             let left = Int(SessionClock.remaining(endsAt: session.endsAt, now: now).rounded(.up))
@@ -162,19 +210,17 @@ private struct LockedPanel: View {
             .accessibilityElement(children: .combine)
 
             Button("Take a break") {
-                noteShown = true
+                withAnimation(.easeOut(duration: 0.2)) { breakStage = .picking }
             }
             .buttonStyle(.plate)
             .disabled(available == 0)
-            .accessibilityHint(available == 0 ? hint(next) : "Plays a 30-second flashcard game.")
+            .accessibilityHint(available == 0 ? hint(next) : "Pick a 30-second game.")
 
             Group {
-                if noteShown && available > 0 {
-                    Text("Break games open in Phase 3. This one stays banked.")
-                } else if available == 0 {
+                if available == 0 {
                     Text(hint(next))
                 } else {
-                    Text("Break earned. Spend it wisely (on flashcards).")
+                    Text("Break earned. 30 seconds, one game, then back in.")
                 }
             }
             .font(.dbCaption)

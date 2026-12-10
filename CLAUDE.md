@@ -34,6 +34,8 @@ Debug-only launch args:
 - `-simulateLock` stands in for Guided Access, which the simulator lacks: arming engages it after 1.5 s.
 - `-breakAfter N` drops the simulated lock N seconds in, producing a broken session.
 - `-sessionSeconds N` shortens every session to N seconds.
+- `-catalog` opens the Card Catalog. `-showLength` opens the length sheet.
+- `-breakGame <picker|rapidFire|trueFalse|match|lockPick|combination|ledger>` (with `-simulateLock -dropSlip`) opens a break on the sample course; add `-breakResult` for the result screen.
 - Debug builds also offer 1- and 5-minute lengths in the custom-length sheet, for on-device testing.
 
 ## Secrets rule

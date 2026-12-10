@@ -33,6 +33,7 @@ struct DeadboltApp: App {
         }
         if inMemory { Fixture.seed(container.mainContext) }
         #endif
+        if !inMemory { SampleDeck.seedIfNeeded(container.mainContext) }
         _sessions = State(initialValue: SessionController(lock: lock, context: container.mainContext))
     }
 
@@ -56,6 +57,12 @@ struct DeadboltApp: App {
 enum Fixture {
     @MainActor
     static func seed(_ context: ModelContext) {
+        SampleDeck.insert(into: context)
+        // Spread the sample cards across the boxes, mostly low.
+        let spread = [1, 1, 1, 2, 2, 3, 1, 2, 4, 3, 5, 1]
+        for (i, card) in ((try? context.fetch(FetchDescriptor<Card>())) ?? []).enumerated() {
+            card.box = spread[i % spread.count]
+        }
         let bio = Course(name: "Biology 201")
         context.insert(bio)
         context.insert(Course(name: "Calculus 114"))
@@ -63,6 +70,11 @@ enum Fixture {
                            startedAt: Date.now.addingTimeInterval(-3 * 3600))
         done.finish(.completed, at: done.endsAt)
         context.insert(done)
+        // Break-game shots drop the slip on the sample course, which has cards.
+        if ProcessInfo.processInfo.arguments.contains("-breakGame"),
+           let sample = try? context.fetch(FetchDescriptor<Course>()).first(where: { $0.name == SampleDeck.courseName }) {
+            UserDefaults.standard.set(sample.id.uuidString, forKey: "slip.course")
+        }
         try? context.save()
     }
 }

@@ -6,6 +6,7 @@ import SwiftUI
 final class AppRouter {
     enum Route: Hashable {
         case designLab(section: DesignLabSection?)
+        case catalog
     }
 
     var path: [Route] = []
@@ -18,6 +19,8 @@ final class AppRouter {
             let next = args.indices.contains(i + 1) ? args[i + 1] : nil
             path = [.designLab(section: next.flatMap(DesignLabSection.init(rawValue:)))]
         }
+        // `-catalog` opens the Card Catalog directly (screenshots).
+        if args.contains("-catalog") { path = [.catalog] }
         #endif
     }
 }
@@ -32,6 +35,8 @@ struct RootView: View {
                     switch route {
                     case .designLab(let section):
                         DesignLabView(initialSection: section)
+                    case .catalog:
+                        CatalogView()
                     }
                 }
         }

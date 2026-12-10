@@ -178,6 +178,19 @@ Paper with red header rule, blue ruling, grain, seeded ±1.5° tilt and the pape
 ### Line icons
 Custom 24-grid line icons, one stroke weight, square caps; verdigris on dark by default.
 
+### Card Catalog (Leitner boxes)
+Opened from the drawer icon on Home. Engraved "Card Catalog", a segmented course switcher (verdigris selection), then five pit wells, New / Shaky / Okay / Good / Known, filled with paper strips up to 16 per well and a mono count. Selecting a well rings it in verdigris and lifts its strips 4pt. The list below swaps with a 200 ms crossfade. Cards sit on a paper panel with a red header rule. "Paste a list" (secondary) and "Add card" are pinned to the bottom. Missed cards drop to New; known cards move up one box.
+
+### Card editor and Paste a list
+Card editor: front and back fields on a paper panel. Adding keeps the sheet open for the next card. Paste a list: a mono editor on paper, one `term :: definition` per line (a tab also works), with a live "N cards, M skipped" summary and a "File N cards" plate.
+
+### Break flow (inside the locked phase)
+"Take a break" swaps the countdown for the break and shrinks the door to 64pt; the session clock keeps running.
+- **Picker:** "Pick your break", two grouped lists, "Study <course>" (Rapid Fire, True or False, Match) and "Rest your brain" (Lock Pick, Combination, Ledger). Each row has a drawn verdigris glyph, a title and a blurb. Card games grey out with the reason when the course has under 4 cards. "Not now, back to the vault" keeps the break banked.
+- **Game frame:** engraved title, mono score in verdigris, and a 30-second split-flap clock top right. Controls live in the bottom third (plates, or the dial itself).
+- **Games:** Rapid Fire (index card flips; swipe or Knew it / Didn't), True or False (card shows a term and a back; streak multiplier ×1–×4), Match (4 paper fronts vs 4 shuffled backs), Lock Pick (stop the pointer in the verdigris notch; the notch narrows and the pointer speeds up each level), Combination (watch the 6-position dial, tap the sequence back), Ledger (sums in the counter face, four plate answers).
+- **Result:** "BREAK OVER", the score ticks up like an odometer in the counter face (under 600 ms; instant with Reduce Motion), a one-line summary, and "Back in the vault". No play again.
+
 ## Do's and Don'ts
 
 ### Do:

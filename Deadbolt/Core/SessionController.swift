@@ -26,6 +26,8 @@ final class SessionController {
     }
 
     private(set) var phase: Phase = .idle
+    /// A break in progress inside the locked phase (nil = the countdown).
+    var breakStage: BreakStage?
     /// True between arming and the lock engaging (Lock-in step is waiting).
     private(set) var waitingForLock = false
 
@@ -135,9 +137,37 @@ final class SessionController {
         session.finish(status, at: time)
         try? context.save()
         if status == .broken { SessionNotifications.cancelEnd(for: session) }
+        breakStage = nil
         phase = .result(session)
         Task { await lock.disarm() }
     }
+
+    // MARK: - Breaks
+
+    /// Spend a break on a game. Returns false if none is available.
+    @discardableResult
+    func startBreak(_ kind: GameKind) -> Bool {
+        guard case .locked(let s) = phase else { return false }
+        let elapsed = SessionClock.elapsed(startedAt: s.startedAt, endsAt: s.endsAt, now: .now)
+        guard BreakRules.available(elapsed: elapsed, every: s.breakEveryMinutes, used: s.breaksUsed) > 0 else { return false }
+        s.breaksUsed += 1
+        try? context.save()
+        return true
+    }
+
+    func recordBreak(_ kind: GameKind, score: Int) {
+        guard case .locked(let s) = phase else { return }
+        context.insert(BreakGame(session: s, kind: kind, score: score))
+        try? context.save()
+    }
+
+    /// Cards for this session's course, for the card games.
+    func sessionCards() -> [Card] {
+        guard case .locked(let s) = phase else { return [] }
+        return s.course?.deck?.cards ?? []
+    }
+
+    func save() { try? context.save() }
 
     // MARK: - Launch
 

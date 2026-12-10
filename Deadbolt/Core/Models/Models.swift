@@ -13,6 +13,12 @@ final class Course {
     @Relationship(deleteRule: .nullify, inverse: \Session.course)
     var sessions: [Session] = []
 
+    @Relationship(deleteRule: .cascade, inverse: \Deck.course)
+    var decks: [Deck] = []
+
+    /// One deck per course for now; created on first use.
+    var deck: Deck? { decks.first }
+
     init(name: String, colorToken: String = "verdigris", createdAt: Date = .now) {
         self.id = UUID()
         self.name = name
@@ -46,6 +52,9 @@ final class Session {
     var breaksEarned: Int
     var breaksUsed: Int
     var xpAwarded: Int
+
+    @Relationship(deleteRule: .cascade, inverse: \BreakGame.session)
+    var games: [BreakGame] = []
 
     init(course: Course?, plannedMinutes: Int, breakEveryMinutes: Int, startedAt: Date) {
         self.id = UUID()
@@ -84,6 +93,80 @@ final class Session {
     }
 }
 
+/// A course's flashcards.
+@Model
+final class Deck {
+    @Attribute(.unique) var id: UUID
+    var course: Course?
+    var name: String
+
+    @Relationship(deleteRule: .cascade, inverse: \Card.deck)
+    var cards: [Card] = []
+
+    init(course: Course?, name: String) {
+        self.id = UUID()
+        self.course = course
+        self.name = name
+    }
+}
+
+/// One index card. `box` is its Leitner box (1 new/missed ... 5 known).
+@Model
+final class Card {
+    @Attribute(.unique) var id: UUID
+    var deck: Deck?
+    var front: String
+    var back: String
+    var box: Int
+    var lastSeen: Date?
+    var createdAt: Date
+
+    init(front: String, back: String, deck: Deck? = nil) {
+        self.id = UUID()
+        self.deck = deck
+        self.front = front
+        self.back = back
+        self.box = 1
+        self.lastSeen = nil
+        self.createdAt = .now
+    }
+
+    func record(knew: Bool, at time: Date = .now) {
+        box = knew ? Leitner.promote(box) : Leitner.demote(box)
+        lastSeen = time
+    }
+}
+
+/// One break game played inside a session.
+@Model
+final class BreakGame {
+    @Attribute(.unique) var id: UUID
+    var session: Session?
+    var kindRaw: String
+    var score: Int
+    var playedAt: Date
+
+    init(session: Session?, kind: GameKind, score: Int, playedAt: Date = .now) {
+        self.id = UUID()
+        self.session = session
+        self.kindRaw = kind.rawValue
+        self.score = score
+        self.playedAt = playedAt
+    }
+
+    var kind: GameKind? { GameKind(rawValue: kindRaw) }
+}
+
+extension Course {
+    /// The course's deck, made on first use.
+    func ensureDeck(in context: ModelContext) -> Deck {
+        if let d = deck { return d }
+        let d = Deck(course: self, name: name)
+        context.insert(d)
+        return d
+    }
+}
+
 enum DeadboltSchema {
-    static let models: [any PersistentModel.Type] = [Course.self, Session.self]
+    static let models: [any PersistentModel.Type] = [Course.self, Session.self, Deck.self, Card.self, BreakGame.self]
 }

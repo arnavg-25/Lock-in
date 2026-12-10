@@ -16,10 +16,11 @@ Built with SwiftUI for iOS 17+. It has no accounts, no network and no third-part
 **Free-account limit:** the app stops launching after 7 days. To renew it, plug in the phone and press ⌘R again. Your data stays.
 
 ## How a session works (free Apple ID: Guided Access)
-1. Fill in the deposit slip: course, minutes (25/45/60/90, or `···` for any length from 15 min to 4 h), and how often a flashcard break is earned (default: one per 25 focused minutes).
-2. Drag the slip into the night-depository slot, or press and hold the copper plate for about a second.
+1. Fill in the deposit slip: course, minutes (25/45/60/90, or `···` for any length from 15 min to 4 h), and how often a break is earned (default: one per 25 focused minutes).
+2. Drag the slip into the night-depository slot, or press and hold the verdigris plate for about a second.
 3. **Lock in:** triple-click the side button, then tap **Start**. The timer starts the moment Guided Access does. Before that, "Take the slip back" cancels and nothing is recorded.
 4. While locked, the app shows the countdown, the course and "Breaks available". There is no end-early button.
+   **Take a break** opens a picker of six 30-second games. Study games use only this course's cards (Rapid Fire, True or False, Match; they need 4+ cards). Brain games need none (Lock Pick, Combination, Ledger). The session clock keeps running during a break.
 5. **Ending:** when the timer hits zero the vault opens. Triple-click and enter your Guided Access passcode to leave. If you leave Guided Access before the end, the session counts as **broken**.
 
 The timer runs on stored start and end times, so it survives screen lock, backgrounding and relaunch.
@@ -31,6 +32,12 @@ The timer runs on stored start and end times, so it survives screen lock, backgr
 4. Optional, per session: after the triple-click, tap **Options → Time Limit** and set it to the session length, so Guided Access ends on its own. A time limit that ends a few seconds before Deadbolt's timer still counts as completed.
 
 If the triple-click opens a menu instead, another accessibility shortcut is also assigned. Pick Guided Access from the menu, or remove the others in Settings → Accessibility → Accessibility Shortcut.
+
+## Cards
+Tap the drawer icon on Home to open the **Card Catalog**. Each course has five Leitner boxes (New → Known). Cards you miss in a game drop back to New and come up more often; cards you know move up a box.
+- **Add card:** one at a time.
+- **Paste a list:** one card per line, `term :: definition` (a tab between them also works). Duplicates and blank lines are skipped.
+- A sample course, "Sample: Cell Biology" (12 cards), is filed on first launch so the games work right away. Delete it from the catalog's ⋯ menu.
 
 ### Trade-offs of the free build
 - Guided Access holds back notifications until you leave it. The "vault open" notification shows up then.

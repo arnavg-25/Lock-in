@@ -135,6 +135,15 @@ struct HomeView: View {
                     router.path.append(.designLab(section: nil))
                 }
             Spacer()
+            Button {
+                router.path.append(.catalog)
+            } label: {
+                IconView(icon: .drawer, size: 26)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel("Card Catalog")
+            .accessibilityHint("Your courses and flashcards")
         }
         .padding(.top, Theme.Space.m)
     }
