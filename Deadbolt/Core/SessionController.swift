@@ -28,6 +28,8 @@ final class SessionController {
     private(set) var phase: Phase = .idle
     /// A break in progress inside the locked phase (nil = the countdown).
     var breakStage: BreakStage?
+    /// What the last finished session changed (XP, level, achievements).
+    private(set) var lastDelta: ProgressDelta?
     /// True between arming and the lock engaging (Lock-in step is waiting).
     private(set) var waitingForLock = false
 
@@ -135,7 +137,18 @@ final class SessionController {
     private func finish(_ session: Session, _ status: SessionStatus, at time: Date) {
         endTask?.cancel()
         session.finish(status, at: time)
+        let before = ProgressSnapshot.load(context, now: time, excluding: session.id)
+        session.xpAwarded = XPRules.award(minutes: session.focusedMinutes, completed: status == .completed,
+                                          breaksEarned: session.breaksEarned, breaksUsed: session.breaksUsed)
         try? context.save()
+        let after = ProgressSnapshot.load(context, now: time)
+        lastDelta = ProgressDelta(
+            xp: session.xpAwarded,
+            vaultBonus: status == .completed
+                ? XPRules.vaultBonus(minutes: session.focusedMinutes, breaksEarned: session.breaksEarned, breaksUsed: session.breaksUsed) : 0,
+            levelBefore: before.level, levelAfter: after.level, totalXP: after.totals.xp,
+            newAchievements: AchievementRules.newlyEarned(before: before.achievements, after: after.achievements),
+            streak: after.streak)
         if status == .broken { SessionNotifications.cancelEnd(for: session) }
         breakStage = nil
         phase = .result(session)

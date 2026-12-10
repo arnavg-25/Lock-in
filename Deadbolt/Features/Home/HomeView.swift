@@ -135,6 +135,7 @@ struct HomeView: View {
                     router.path.append(.designLab(section: nil))
                 }
             Spacer()
+            streakButton
             Button {
                 router.path.append(.catalog)
             } label: {
@@ -146,6 +147,32 @@ struct HomeView: View {
             .accessibilityHint("Your courses and flashcards")
         }
         .padding(.top, Theme.Space.m)
+    }
+
+    /// Streak, top right. Verdigris once today's session keeps it; opens Stats.
+    private var streakButton: some View {
+        let records = sessions.compactMap(\.record)
+        let now = Date.now
+        let streak = StreakRules.current(records, now: now)
+        let kept = StreakRules.keptToday(records, now: now)
+        return Button {
+            router.path.append(.stats)
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text("\(streak)")
+                    .font(.dbMonoStrong)
+                    .foregroundStyle(kept ? Theme.verdigris : Theme.textPrimary)
+                Text(streak == 1 ? "day" : "days")
+                    .font(.dbCaption)
+                    .foregroundStyle(Theme.textSecondary)
+            }
+            .padding(.horizontal, Theme.Space.xs)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel("\(streak)-day streak")
+        .accessibilityValue(kept ? "Today counts." : (streak > 0 ? "Finish a session today to keep it." : ""))
+        .accessibilityHint("Opens Stats")
     }
 
     private var slip: some View {

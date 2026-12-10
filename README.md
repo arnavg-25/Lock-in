@@ -33,6 +33,12 @@ The timer runs on stored start and end times, so it survives screen lock, backgr
 
 If the triple-click opens a menu instead, another accessibility shortcut is also assigned. Pick Guided Access from the menu, or remove the others in Settings → Accessibility → Accessibility Shortcut.
 
+## Progress
+- **XP:** 1 per minute of a completed session, plus 25% when you earned breaks and used none. A broken session earns 0.
+- **Levels:** each takes 60 XP more than the last (level 2 at 60, level 5 at 600), each with a rank from Teller up to Master of the Vault.
+- **Streak:** days (America/Chicago) with at least one completed session. A broken session doesn't count, and doesn't reset it.
+- **Stats:** tap the streak at the top right of Home. The chain shows the last 14 days, the key shows your level, then this week's minutes, totals, and 12 achievements (tap a tag to see what it's for).
+
 ## Cards
 Tap the drawer icon on Home to open the **Card Catalog**. Each course has five Leitner boxes (New → Known). Cards you miss in a game drop back to New and come up more often; cards you know move up a box.
 - **Add card:** one at a time.

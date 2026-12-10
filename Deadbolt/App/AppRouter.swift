@@ -7,6 +7,7 @@ final class AppRouter {
     enum Route: Hashable {
         case designLab(section: DesignLabSection?)
         case catalog
+        case stats
     }
 
     var path: [Route] = []
@@ -21,6 +22,8 @@ final class AppRouter {
         }
         // `-catalog` opens the Card Catalog directly (screenshots).
         if args.contains("-catalog") { path = [.catalog] }
+        // `-stats` opens Stats directly (screenshots).
+        if args.contains("-stats") { path = [.stats] }
         #endif
     }
 }
@@ -37,6 +40,8 @@ struct RootView: View {
                         DesignLabView(initialSection: section)
                     case .catalog:
                         CatalogView()
+                    case .stats:
+                        StatsView()
                     }
                 }
         }

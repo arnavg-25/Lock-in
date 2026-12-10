@@ -66,10 +66,24 @@ enum Fixture {
         let bio = Course(name: "Biology 201")
         context.insert(bio)
         context.insert(Course(name: "Calculus 114"))
-        let done = Session(course: bio, plannedMinutes: 45, breakEveryMinutes: 25,
-                           startedAt: Date.now.addingTimeInterval(-3 * 3600))
-        done.finish(.completed, at: done.endsAt)
-        context.insert(done)
+        let calc = try? context.fetch(FetchDescriptor<Course>()).first { $0.name == "Calculus 114" }
+        // Synthetic history for screenshots: today, plus 9 of the last 13 days.
+        let history: [(daysAgo: Int, minutes: Int, completed: Bool, earned: Int, used: Int)] = [
+            (0, 45, true, 1, 1), (1, 60, true, 2, 0), (2, 90, true, 3, 1), (3, 25, true, 1, 0),
+            (4, 45, false, 0, 0), (4, 30, true, 1, 1), (5, 120, true, 4, 2), (8, 60, true, 2, 2),
+            (9, 45, true, 1, 0), (11, 25, true, 1, 1), (12, 60, true, 2, 1),
+        ]
+        for (i, h) in history.enumerated() {
+            let start = Date.now.addingTimeInterval(-Double(h.daysAgo) * 86_400 - 3 * 3600)
+            let s = Session(course: i.isMultiple(of: 2) ? bio : calc, plannedMinutes: h.minutes,
+                            breakEveryMinutes: 25, startedAt: start)
+            s.finish(h.completed ? .completed : .broken,
+                     at: h.completed ? s.endsAt : start.addingTimeInterval(600))
+            s.breaksUsed = min(h.used, s.breaksEarned)
+            s.xpAwarded = XPRules.award(minutes: s.focusedMinutes, completed: h.completed,
+                                        breaksEarned: s.breaksEarned, breaksUsed: s.breaksUsed)
+            context.insert(s)
+        }
         // Break-game shots drop the slip on the sample course, which has cards.
         if ProcessInfo.processInfo.arguments.contains("-breakGame"),
            let sample = try? context.fetch(FetchDescriptor<Course>()).first(where: { $0.name == SampleDeck.courseName }) {

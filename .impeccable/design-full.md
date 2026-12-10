@@ -191,6 +191,12 @@ Card editor: front and back fields on a paper panel. Adding keeps the sheet open
 - **Games:** Rapid Fire (index card flips; swipe or Knew it / Didn't), True or False (card shows a term and a back; streak multiplier ×1–×4), Match (4 paper fronts vs 4 shuffled backs), Lock Pick (stop the pointer in the verdigris notch; the notch narrows and the pointer speeds up each level), Combination (watch the 6-position dial, tap the sequence back), Ledger (sums in the counter face, four plate answers).
 - **Result:** "BREAK OVER", the score ticks up like an odometer in the counter face (under 600 ms; instant with Reduce Motion), a one-line summary, and "Back in the vault". No play again.
 
+### Stats ("Your keys", key chain)
+Opened by tapping the streak at the top right of Home (mono number, verdigris once today counts). Bodoni "Your keys"; a 64pt verdigris counter streak with "day streak"; the last 14 days as interlocking chain links (kept verdigris, missed bottle-green, today dashed until kept; links fill in left to right, 30 ms apart, instant with Reduce Motion); the master-key plate (paper key drawing, "Level N · Rank", mono XP, verdigris bar); "This week" Swift Charts bars (bottle-green, today verdigris, Chicago days); a totals line (banked, sessions, % kept); the Key board: achievements as paper key tags with a punched hole, locked tags dashed; tapping a tag flips it to show what it was for, when, or what is left.
+
+### Result progress ledger
+Under the session result: "+N XP" in mono verdigris (with the vault bonus noted), "Level N" or "Level up: N", the XP bar filling over 0.5 s, the rank and XP to the next level, and one "Earned: <achievement>" line per new achievement.
+
 ## Do's and Don'ts
 
 ### Do:

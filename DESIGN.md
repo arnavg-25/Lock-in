@@ -114,5 +114,5 @@ Do:
 - Do honour Reduce Motion: drops, descents and flaps become fades and instant swaps.
 - Do label synthetic sample data in code and replace it before release.
 - Do keep a break inside the vault: it shrinks the door, never leaves the locked stage, and ends on its own after 30 s.
-Components (full file): plates, deposit slip, chute, vault door + flaps, session stage, hold-to-confirm, index card, line icons, Card Catalog, card editor, break flow.
+Components (full file): plates, deposit slip, chute, vault door + flaps, session stage, hold-to-confirm, index card, line icons, Card Catalog, card editor, break flow, Stats (key chain), result progress ledger.
 Full: .impeccable/design-full.md (read a section when you need its detail)

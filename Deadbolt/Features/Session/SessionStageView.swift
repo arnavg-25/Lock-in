@@ -241,6 +241,7 @@ private struct LockedPanel: View {
 private struct ResultPanel: View {
     let session: Session
     let onDone: () -> Void
+    @Environment(SessionController.self) private var controller
 
     var body: some View {
         let broken = session.status == .broken
@@ -276,6 +277,11 @@ private struct ResultPanel: View {
             .multilineTextAlignment(.center)
             .monospacedDigit()
 
+            if let delta = controller.lastDelta {
+                ProgressLedger(delta: delta, broken: broken)
+                    .padding(.top, Theme.Space.xs)
+            }
+
             Spacer(minLength: Theme.Space.l)
 
             if UIAccessibility.isGuidedAccessEnabled {
@@ -288,5 +294,84 @@ private struct ResultPanel: View {
             Button("Back to the slip", action: onDone)
                 .buttonStyle(.plate)
         }
+    }
+}
+
+// MARK: - Progress ledger
+
+/// What this session paid: XP, the level bar, and anything newly earned.
+private struct ProgressLedger: View {
+    let delta: ProgressDelta
+    let broken: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var fill: Double = 0
+
+    var body: some View {
+        let level = delta.levelAfter
+        VStack(spacing: Theme.Space.s) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(broken ? "+0 XP" : "+\(delta.xp) XP")
+                    .font(.dbMonoStrong)
+                    .foregroundStyle(broken ? Theme.textSecondary : Theme.verdigris)
+                if delta.vaultBonus > 0 {
+                    Text("incl. \(delta.vaultBonus) vault bonus")
+                        .font(.dbCaption)
+                        .foregroundStyle(Theme.textSecondary)
+                }
+                Spacer()
+                Text(delta.leveledUp ? "Level up: \(level.number)" : "Level \(level.number)")
+                    .font(.dbBodyStrong)
+                    .foregroundStyle(delta.leveledUp ? Theme.verdigris : Theme.textPrimary)
+            }
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(Theme.recess)
+                    Capsule().fill(Theme.verdigris).frame(width: max(6, geo.size.width * fill))
+                }
+            }
+            .frame(height: 6)
+            .accessibilityHidden(true)
+            HStack {
+                Text(level.title)
+                    .font(.dbCaption)
+                    .foregroundStyle(Theme.textSecondary)
+                Spacer()
+                Text("\(level.toGo(xp: delta.totalXP)) XP to level \(level.number + 1)")
+                    .font(.dbCaption)
+                    .foregroundStyle(Theme.textSecondary)
+                    .monospacedDigit()
+            }
+            ForEach(delta.newAchievements) { a in
+                HStack(spacing: Theme.Space.xs) {
+                    IconView(icon: .unlocked, size: 16, color: Theme.verdigris)
+                    Text("Earned: ").font(.dbCallout).foregroundStyle(Theme.textSecondary)
+                    + Text(a.title).font(.dbBodyStrong).foregroundStyle(Theme.textPrimary)
+                    Spacer()
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(Theme.Space.m)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.plate, style: .continuous))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(accessibilityText)
+        .task {
+            let target = level.progress(xp: delta.totalXP)
+            if reduceMotion { fill = target; return }
+            fill = delta.leveledUp ? 0 : level.progress(xp: max(level.floor, delta.totalXP - delta.xp))
+            try? await Task.sleep(for: .milliseconds(250))
+            withAnimation(.easeOut(duration: 0.5)) { fill = target }
+            if delta.leveledUp { Haptics.shared.clunk() }
+        }
+    }
+
+    private var accessibilityText: String {
+        var parts = [broken ? "No XP." : "Plus \(delta.xp) XP."]
+        parts.append(delta.leveledUp ? "Level up to \(delta.levelAfter.number), \(delta.levelAfter.title)."
+                                      : "Level \(delta.levelAfter.number), \(delta.levelAfter.title).")
+        parts.append("\(delta.levelAfter.toGo(xp: delta.totalXP)) XP to the next level.")
+        for a in delta.newAchievements { parts.append("Earned \(a.title).") }
+        return parts.joined(separator: " ")
     }
 }

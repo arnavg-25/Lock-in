@@ -17,7 +17,7 @@ mkdir -p "$OUT"
 
 SHOTS=("$@")
 if [ ${#SHOTS[@]} -eq 0 ]; then
-  SHOTS=(home catalog length lockin locked broken completed picker rapidFire trueFalse match lockPick combination ledger breakresult flaps vault cards buttons icons type palette)
+  SHOTS=(home stats catalog length lockin locked broken completed picker rapidFire trueFalse match lockPick combination ledger breakresult flaps vault cards buttons icons type palette)
 fi
 
 runtime=$(xcrun simctl list runtimes -j | /usr/bin/python3 -c '
@@ -61,6 +61,7 @@ for pair in "se:$SE" "promax:$MAX"; do
     case "$shot" in
       home)      xcrun simctl launch "$udid" "$BUNDLE" -fixture >/dev/null ;;
       length)    xcrun simctl launch "$udid" "$BUNDLE" -fixture -showLength >/dev/null; sleep 2 ;;
+      stats)     xcrun simctl launch "$udid" "$BUNDLE" -fixture -stats >/dev/null; sleep 2 ;;
       catalog)   xcrun simctl launch "$udid" "$BUNDLE" -fixture -catalog >/dev/null; sleep 2 ;;
       lockin)    xcrun simctl launch "$udid" "$BUNDLE" -fixture -dropSlip >/dev/null; sleep 6 ;;
       locked)    xcrun simctl launch "$udid" "$BUNDLE" -fixture -simulateLock -dropSlip >/dev/null; sleep 9 ;;

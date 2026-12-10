@@ -29,12 +29,12 @@ Regenerate assets (needs a Python venv with fontTools in `tools/.venv`):
 
 Debug-only launch args:
 - `-designLab [section]` opens the hidden Design Lab. In any build you can also long-press the "Deadbolt" wordmark on Home.
-- `-fixture` uses an in-memory store with sample courses and one completed session. It also skips the notification prompt.
+- `-fixture` uses an in-memory store with sample courses and two weeks of synthetic session history. It also skips the notification prompt.
 - `-dropSlip` drops the slip on launch.
 - `-simulateLock` stands in for Guided Access, which the simulator lacks: arming engages it after 1.5 s.
 - `-breakAfter N` drops the simulated lock N seconds in, producing a broken session.
 - `-sessionSeconds N` shortens every session to N seconds.
-- `-catalog` opens the Card Catalog. `-showLength` opens the length sheet.
+- `-stats` opens Stats. `-catalog` opens the Card Catalog. `-showLength` opens the length sheet.
 - `-breakGame <picker|rapidFire|trueFalse|match|lockPick|combination|ledger>` (with `-simulateLock -dropSlip`) opens a break on the sample course; add `-breakResult` for the result screen.
 - Debug builds also offer 1- and 5-minute lengths in the custom-length sheet, for on-device testing.
 
