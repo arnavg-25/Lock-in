@@ -40,9 +40,17 @@ struct XPTests {
     }
 
     @Test func titles() {
-        #expect(LevelRules.title(1) == "Teller")
-        #expect(LevelRules.title(6) == "Keyholder")
-        #expect(LevelRules.title(40) == "Master of the Vault")
+        #expect(LevelRules.title(1) == "Intern")
+        #expect(LevelRules.title(6) == "Keymaster")
+        #expect(LevelRules.title(7) == "Deadbolt")
+        #expect(LevelRules.title(8) == "Deadbolt II")
+        #expect(LevelRules.title(10) == "Deadbolt IV")
+    }
+
+    @Test func breakGameXPIsSmall() {
+        #expect(XPRules.breakGame(score: 0) == 0)
+        #expect(XPRules.breakGame(score: 5) == 3)
+        #expect(XPRules.breakGame(score: 60) == 10)
     }
 }
 
@@ -69,6 +77,27 @@ struct StreakTests {
         let late = SessionRecord(startedAt: at(0, 23), endedAt: at(0, 23, 30), minutes: 30, completed: true)
         let early = SessionRecord(startedAt: at(1, 0), endedAt: at(1, 0, 30), minutes: 30, completed: true)
         #expect(StreakRules.current([late, early], now: at(1, 12)) == 2)
+    }
+
+    @Test func shieldEarnedAfterSevenDaysCoversAMissedDay() {
+        let week = (0..<7).map { done($0) }
+        // Day 7 missed, day 8 kept: the shield holds the run.
+        let l = StreakRules.ledger(week + [done(8)], now: at(8, 20))
+        #expect(l.current == 8)
+        #expect(l.shields == 0)
+        #expect(l.shielded.count == 1)
+    }
+
+    @Test func noShieldMeansReset() {
+        let l = StreakRules.ledger([done(0), done(1), done(3)], now: at(3, 20))
+        #expect(l.current == 1)
+        #expect(l.shields == 0)
+    }
+
+    @Test func shieldsCapAtThree() {
+        let l = StreakRules.ledger((0..<35).map { done($0) }, now: at(34, 20))
+        #expect(l.current == 35)
+        #expect(l.shields == StreakRules.maxShields)
     }
 
     @Test func longestRun() {
@@ -104,16 +133,23 @@ struct AchievementTests {
     }
 
     @Test func firstDepositAndVault() {
-        let s = AchievementRules.evaluate([done(0, earned: 1, used: 0)], cardScore: 0)
-        #expect(state(s, .firstDeposit).earned)
-        #expect(state(s, .absoluteVault).earned)
+        let s = AchievementRules.evaluate([done(0, minutes: 60, earned: 2, used: 0)], cardScore: 0)
+        #expect(state(s, .firstBolt).earned)
+        #expect(state(s, .zeroBreakHour).earned)
         #expect(!state(s, .longHaul).earned)
+        let short = AchievementRules.evaluate([done(0, minutes: 30, earned: 1, used: 0)], cardScore: 0)
+        #expect(!state(short, .zeroBreakHour).earned)
+    }
+
+    @Test func perfectMatch() {
+        #expect(!state(AchievementRules.evaluate([done(0)], cardScore: 0, bestMatch: 7), .perfectMatch).earned)
+        #expect(state(AchievementRules.evaluate([done(0)], cardScore: 0, bestMatch: 8), .perfectMatch).earned)
     }
 
     @Test func streaksDatedWhenReached() {
-        let s = AchievementRules.evaluate([done(0), done(1), done(2)], cardScore: 0)
-        #expect(state(s, .threeDays).earnedAt == done(2).endedAt)
-        #expect(state(s, .weekUnbroken).toGo == "4 days to go")
+        let s = AchievementRules.evaluate((0..<5).map { done($0) }, cardScore: 0)
+        #expect(state(s, .fiveDays).earnedAt == done(4).endedAt)
+        #expect(state(s, .weekUnbroken).toGo == "2 days to go")
     }
 
     @Test func hoursToGoAndBackOnTheHorse() {
@@ -131,8 +167,8 @@ struct AchievementTests {
     }
 
     @Test func newlyEarned() {
-        let before = AchievementRules.evaluate([done(0)], cardScore: 0)
-        let after = AchievementRules.evaluate([done(0), done(1), done(2)], cardScore: 0)
-        #expect(AchievementRules.newlyEarned(before: before, after: after) == [.threeDays])
+        let before = AchievementRules.evaluate((0..<4).map { done($0) }, cardScore: 0)
+        let after = AchievementRules.evaluate((0..<5).map { done($0) }, cardScore: 0)
+        #expect(AchievementRules.newlyEarned(before: before, after: after) == [.fiveDays])
     }
 }

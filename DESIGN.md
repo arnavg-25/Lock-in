@@ -115,5 +115,8 @@ Do:
 - Do label synthetic sample data in code and replace it before release.
 - Do pair every colour with a light value (DayPalette): pale banking hall ground #EDE8DC, pale green fittings #D5E3DB, deep verdigris #2E6B5B as the accent with paper text on plates. Settings → Appearance: Match iPhone / Light / Dark.
 - Do keep a break inside the vault: it shrinks the door, never leaves the locked stage, and ends on its own after 30 s.
-Components (full file): plates, deposit slip, chute, vault door + flaps, session stage, hold-to-confirm, index card, line icons, Card Catalog, card editor, break flow, Stats (key chain), result progress ledger.
+- Do stamp a level-up: a verdigris plate with rivets lands at scale (180 ms) and the ledger jolts once (280 ms). New achievements rise out of a recessed drawer as paper strips. Every step stays under 600 ms; Reduce Motion shows the end state.
+- Do cap text at AX2 app-wide and plate labels at AX1. Past that, rows stack (ViewThatFits) and screens scroll; never break a word mid-line.
+- Do keep onboarding to four steps, with a progress bar of four capsules: course → cards → Guided Access → test bolt. Actions pinned at the bottom behind a 1 pt hairline.
+Components (full file): plates, deposit slip, chute, vault door + flaps, session stage, hold-to-confirm, index card, line icons, Card Catalog, card editor, break flow, Stats (key chain), result progress ledger, level plate, achievement drawer, onboarding, app icon (tools/make_icon.swift).
 Full: .impeccable/design-full.md (read a section when you need its detail)

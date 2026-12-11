@@ -118,17 +118,22 @@ struct CatalogView: View {
         return "Delete \(course.name) and its \(n) \(n == 1 ? "card" : "cards")?"
     }
 
+    @ViewBuilder private var actionButtons: some View {
+        if course == nil {
+            Button("New course") { addingCourse = true }
+                .buttonStyle(.plate)
+        } else {
+            Button("Paste a list") { pasting = true }
+                .buttonStyle(.plate(.secondary))
+            Button("Add card") { addingCard = true }
+                .buttonStyle(.plate)
+        }
+    }
+
     private var actions: some View {
-        HStack(spacing: Theme.Space.s) {
-            if course == nil {
-                Button("New course") { addingCourse = true }
-                    .buttonStyle(.plate)
-            } else {
-                Button("Paste a list") { pasting = true }
-                    .buttonStyle(.plate(.secondary))
-                Button("Add card") { addingCard = true }
-                    .buttonStyle(.plate)
-            }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Theme.Space.s) { actionButtons }
+            VStack(spacing: Theme.Space.xs) { actionButtons }
         }
         .padding(.horizontal, Theme.Space.l)
         .padding(.top, Theme.Space.s)
@@ -303,6 +308,7 @@ private struct BoxWells: View {
                 .textCase(.uppercase)
                 .tracking(0.8)
                 .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(on ? Theme.verdigris : Theme.textSecondary)
         }

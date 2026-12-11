@@ -20,6 +20,8 @@ struct HomeView: View {
     @Query(sort: \Session.startedAt, order: .reverse) private var sessions: [Session]
     @AppStorage("slip.course") private var courseID = ""
     @State private var showSettings = false
+    @AppStorage(Onboarding.doneKey) private var onboarded = false
+    @State private var showOnboarding = false
     @AppStorage("slip.minutes") private var minutes = 45
     @AppStorage("slip.breakEvery") private var breakEvery = BreakRules.defaultEvery
     @State private var showNewCourse = false
@@ -63,6 +65,14 @@ struct HomeView: View {
             inSession ? descend() : rise()
         }
         .sheet(isPresented: $showSettings) { SettingsSheet() }
+        .fullScreenCover(isPresented: $showOnboarding) {
+            OnboardingView {
+                onboarded = true
+                showOnboarding = false
+            }
+        }
+        .onAppear(perform: checkOnboarding)
+        .onChange(of: onboarded) { _, done in if !done { showOnboarding = true } }
         .sheet(isPresented: $showNewCourse) {
             NewCourseSheet(existing: courses) { courseID = $0.id.uuidString }
         }
@@ -130,6 +140,8 @@ struct HomeView: View {
             HStack(alignment: .center) {
                 Text("Deadbolt")
                     .font(.dbDisplay)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .foregroundStyle(Theme.verdigris)
                     .accessibilityAddTraits(.isHeader)
                     .onLongPressGesture(minimumDuration: 0.8) {
@@ -162,6 +174,16 @@ struct HomeView: View {
             streakButton
         }
         .padding(.top, Theme.Space.m)
+    }
+
+    /// First launch shows onboarding. Anyone who already has history skips it.
+    private func checkOnboarding() {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-onboarding") { showOnboarding = true; return }
+        #endif
+        guard !onboarded else { return }
+        let hasHistory = !sessions.isEmpty || courses.contains { $0.name != SampleDeck.courseName }
+        if hasHistory { onboarded = true } else { showOnboarding = true }
     }
 
     /// Streak, under the wordmark. Verdigris once today's session keeps it; opens Stats.

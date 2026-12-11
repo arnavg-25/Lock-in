@@ -244,14 +244,22 @@ private struct ResultPanel: View {
     @Environment(SessionController.self) private var controller
 
     var body: some View {
+        ViewThatFits(in: .vertical) {
+            content
+            ScrollView(showsIndicators: false) { content }
+        }
+    }
+
+    private var content: some View {
         let broken = session.status == .broken
         let seed = session.id.hashValue
-        VStack(spacing: Theme.Space.m) {
+        return VStack(spacing: Theme.Space.m) {
             HStack(spacing: Theme.Space.xs) {
                 IconView(icon: broken ? .locked : .unlocked, size: 18, color: broken ? Theme.locked : Theme.unlocked)
                 Text(broken ? "Broken" : "Vault open")
                     .dbLabelStyle()
                     .foregroundStyle(broken ? Theme.locked : Theme.unlocked)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
 
@@ -276,6 +284,7 @@ private struct ResultPanel: View {
             .foregroundStyle(Theme.textSecondary)
             .multilineTextAlignment(.center)
             .monospacedDigit()
+            .fixedSize(horizontal: false, vertical: true)
 
             if let delta = controller.lastDelta {
                 ProgressLedger(delta: delta, broken: broken)
@@ -301,12 +310,15 @@ private struct ResultPanel: View {
 // MARK: - Progress ledger
 
 /// What this session paid: XP, the level bar, and anything newly earned.
-private struct ProgressLedger: View {
+struct ProgressLedger: View {
     let delta: ProgressDelta
     let broken: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var fill: Double = 0
+    @State private var stamped = false
+    @State private var drawerOpen = false
+    @State private var shake: CGFloat = 0
 
     var body: some View {
         let level = delta.levelAfter
@@ -315,13 +327,14 @@ private struct ProgressLedger: View {
                 Text(broken ? "+0 XP" : "+\(delta.xp) XP")
                     .font(.dbMonoStrong)
                     .foregroundStyle(broken ? Theme.textSecondary : Theme.verdigris)
-                if delta.vaultBonus > 0 {
-                    Text("incl. \(delta.vaultBonus) vault bonus")
+                if let note = bonusNote {
+                    Text(note)
                         .font(.dbCaption)
                         .foregroundStyle(Theme.textSecondary)
+                        .lineLimit(2)
                 }
                 Spacer()
-                Text(delta.leveledUp ? "Level up: \(level.number)" : "Level \(level.number)")
+                Text("Level \(level.number)")
                     .font(.dbBodyStrong)
                     .foregroundStyle(delta.leveledUp ? Theme.verdigris : Theme.textPrimary)
             }
@@ -343,28 +356,48 @@ private struct ProgressLedger: View {
                     .foregroundStyle(Theme.textSecondary)
                     .monospacedDigit()
             }
-            ForEach(delta.newAchievements) { a in
-                HStack(spacing: Theme.Space.xs) {
-                    IconView(icon: .unlocked, size: 16, color: Theme.verdigris)
-                    Text("Earned: ").font(.dbCallout).foregroundStyle(Theme.textSecondary)
-                    + Text(a.title).font(.dbBodyStrong).foregroundStyle(Theme.textPrimary)
-                    Spacer()
-                }
-                .accessibilityElement(children: .combine)
+            if delta.leveledUp {
+                LevelPlate(level: level, stamped: stamped, reduceMotion: reduceMotion)
+            }
+            if !delta.newAchievements.isEmpty {
+                AchievementDrawer(achievements: delta.newAchievements, open: drawerOpen)
             }
         }
         .padding(Theme.Space.m)
         .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.Radius.plate, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityText)
+        .modifier(Shake(amount: shake))
         .task {
             let target = level.progress(xp: delta.totalXP)
-            if reduceMotion { fill = target; return }
+            if reduceMotion {
+                fill = target; stamped = true; drawerOpen = true
+                if delta.leveledUp { Haptics.shared.clunk() }
+                return
+            }
             fill = delta.leveledUp ? 0 : level.progress(xp: max(level.floor, delta.totalXP - delta.xp))
             try? await Task.sleep(for: .milliseconds(250))
             withAnimation(.easeOut(duration: 0.5)) { fill = target }
-            if delta.leveledUp { Haptics.shared.clunk() }
+            if delta.leveledUp {
+                try? await Task.sleep(for: .milliseconds(450))
+                // The plate drops in hard (180 ms), then the panel jolts once.
+                withAnimation(.easeIn(duration: 0.18)) { stamped = true }
+                try? await Task.sleep(for: .milliseconds(170))
+                Haptics.shared.clunk()
+                withAnimation(.linear(duration: 0.28)) { shake = 1 }
+            }
+            if !delta.newAchievements.isEmpty {
+                try? await Task.sleep(for: .milliseconds(delta.leveledUp ? 300 : 450))
+                withAnimation(.spring(duration: 0.45, bounce: 0.15)) { drawerOpen = true }
+            }
         }
+    }
+
+    private var bonusNote: String? {
+        var bits: [String] = []
+        if delta.vaultBonus > 0 { bits.append("\(delta.vaultBonus) vault bonus") }
+        if delta.gameXP > 0 { bits.append("\(delta.gameXP) from games") }
+        return bits.isEmpty ? nil : "incl. " + bits.joined(separator: ", ")
     }
 
     private var accessibilityText: String {
@@ -374,5 +407,101 @@ private struct ProgressLedger: View {
         parts.append("\(delta.levelAfter.toGo(xp: delta.totalXP)) XP to the next level.")
         for a in delta.newAchievements { parts.append("Earned \(a.title).") }
         return parts.joined(separator: " ")
+    }
+}
+
+// MARK: - Juice
+
+/// A level-up is a plate stamped onto the panel: it lands from above at
+/// scale, hard, with one jolt. Reduce Motion: it's simply there.
+private struct LevelPlate: View {
+    let level: Level
+    let stamped: Bool
+    let reduceMotion: Bool
+
+    var body: some View {
+        HStack(spacing: Theme.Space.xs) {
+            Text("LEVEL \(level.number)")
+                .font(.dbMonoStrong)
+            Rectangle().fill(Theme.onAccent.opacity(0.5)).frame(width: 1, height: 16)
+            Text(level.title)
+                .font(.dbHeading)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .foregroundStyle(Theme.onAccent)
+        .padding(.horizontal, Theme.Space.m)
+        .padding(.vertical, Theme.Space.xs)
+        .frame(maxWidth: .infinity)
+        .background(Theme.verdigris, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                .strokeBorder(Theme.verdigrisDeep, lineWidth: Theme.Stroke.regular)
+        )
+        .overlay(alignment: .leading) { rivet.padding(.leading, 6) }
+        .overlay(alignment: .trailing) { rivet.padding(.trailing, 6) }
+        .scaleEffect(stamped || reduceMotion ? 1 : 1.35)
+        .opacity(stamped ? 1 : 0)
+        .accessibilityHidden(true)
+    }
+
+    private var rivet: some View {
+        Circle().fill(Theme.verdigrisDeep).frame(width: 5, height: 5)
+    }
+}
+
+/// New achievements slide up out of a catalog drawer, one card each.
+private struct AchievementDrawer: View {
+    let achievements: [Achievement]
+    let open: Bool
+
+    var body: some View {
+        VStack(spacing: 0) {
+            VStack(spacing: Theme.Space.xxs) {
+                ForEach(Array(achievements.enumerated()), id: \.element) { i, a in
+                    HStack(spacing: Theme.Space.xs) {
+                        IconView(icon: .unlocked, size: 16, color: Theme.verdigrisDeep)
+                        Text(a.title)
+                            .font(.dbBodyStrong)
+                            .foregroundStyle(Theme.ink)
+                        Spacer(minLength: 0)
+                        Text("FILED")
+                            .font(.dbCaption)
+                            .tracking(1.5)
+                            .foregroundStyle(Theme.inkSecondary)
+                    }
+                    .padding(.horizontal, Theme.Space.s)
+                    .padding(.vertical, Theme.Space.xs)
+                    .background(Theme.paper)
+                    .overlay(alignment: .top) {
+                        Rectangle().fill(Theme.cardHeaderRule).frame(height: 1).padding(.top, 2)
+                    }
+                    .offset(y: open ? 0 : 60 + CGFloat(i) * 20)
+                }
+            }
+            .padding(.horizontal, Theme.Space.xs)
+            .padding(.top, Theme.Space.xs)
+            .frame(maxWidth: .infinity)
+            .clipped()
+            // The drawer front: a steel lip the cards rise out of.
+            Rectangle()
+                .fill(Theme.border)
+                .frame(height: 6)
+        }
+        .background(Theme.recess, in: RoundedRectangle(cornerRadius: 3))
+        .accessibilityHidden(true)
+    }
+}
+
+/// One horizontal jolt, decaying. `amount` animates 0 → 1.
+private struct Shake: GeometryEffect {
+    var amount: CGFloat
+    var animatableData: CGFloat {
+        get { amount }
+        set { amount = newValue }
+    }
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        let x = sin(amount * .pi * 6) * 5 * (1 - amount)
+        return ProjectionTransform(CGAffineTransform(translationX: x, y: 0))
     }
 }

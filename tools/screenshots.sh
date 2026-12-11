@@ -57,13 +57,19 @@ for pair in "se:$SE" "promax:$MAX"; do
   for name in "${SHOTS[@]}"; do
     xcrun simctl terminate "$udid" "$BUNDLE" 2>/dev/null || true
     # A "-light" suffix captures the same shot in Light appearance.
-    shot=${name%-light}
-    if [ "$shot" != "$name" ]; then xcrun simctl ui "$udid" appearance light; else xcrun simctl ui "$udid" appearance dark; fi
+    # An "-ax" suffix captures it at the largest accessibility text size.
+    shot=${name%-ax}
+    if [ "$shot" != "$name" ]; then xcrun simctl ui "$udid" content_size accessibility-extra-extra-extra-large; else xcrun simctl ui "$udid" content_size large; fi
+    base=$shot
+    shot=${base%-light}
+    if [ "$shot" != "$base" ]; then xcrun simctl ui "$udid" appearance light; else xcrun simctl ui "$udid" appearance dark; fi
     # -fixture: in-memory store with sample courses and one session today.
     # -simulateLock: stands in for Guided Access (the simulator has none).
     case "$shot" in
-      home)      xcrun simctl launch "$udid" "$BUNDLE" -fixture >/dev/null ;;
+      home)      xcrun simctl launch "$udid" "$BUNDLE" -fixture >/dev/null; sleep 2 ;;
       length)    xcrun simctl launch "$udid" "$BUNDLE" -fixture -showLength >/dev/null; sleep 2 ;;
+      onboarding) xcrun simctl launch "$udid" "$BUNDLE" -fixture -onboarding >/dev/null; sleep 2 ;;
+      onboarding[1-3]) xcrun simctl launch "$udid" "$BUNDLE" -fixture -onboarding -onboardingStep "${shot#onboarding}" >/dev/null; sleep 2 ;;
       settings)  xcrun simctl launch "$udid" "$BUNDLE" -fixture -showSettings >/dev/null; sleep 2 ;;
       stats)     xcrun simctl launch "$udid" "$BUNDLE" -fixture -stats >/dev/null; sleep 2 ;;
       catalog)   xcrun simctl launch "$udid" "$BUNDLE" -fixture -catalog >/dev/null; sleep 2 ;;
@@ -74,6 +80,7 @@ for pair in "se:$SE" "promax:$MAX"; do
       picker|rapidFire|trueFalse|match|lockPick|combination|ledger)
                  xcrun simctl launch "$udid" "$BUNDLE" -fixture -simulateLock -dropSlip -breakGame "$shot" >/dev/null; sleep 11 ;;
       breakresult) xcrun simctl launch "$udid" "$BUNDLE" -fixture -simulateLock -dropSlip -breakGame ledger -breakResult >/dev/null; sleep 11 ;;
+      juice)     xcrun simctl launch "$udid" "$BUNDLE" -designLab juice >/dev/null; sleep 3 ;;
       *)         xcrun simctl launch "$udid" "$BUNDLE" -designLab "$shot" >/dev/null ;;
     esac
     sleep 2.5

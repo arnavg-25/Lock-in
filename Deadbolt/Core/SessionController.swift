@@ -138,8 +138,10 @@ final class SessionController {
         endTask?.cancel()
         session.finish(status, at: time)
         let before = ProgressSnapshot.load(context, now: time, excluding: session.id)
+        let gameXP = status == .completed
+            ? session.games.reduce(0) { $0 + XPRules.breakGame(score: $1.score) } : 0
         session.xpAwarded = XPRules.award(minutes: session.focusedMinutes, completed: status == .completed,
-                                          breaksEarned: session.breaksEarned, breaksUsed: session.breaksUsed)
+                                          breaksEarned: session.breaksEarned, breaksUsed: session.breaksUsed) + gameXP
         try? context.save()
         let after = ProgressSnapshot.load(context, now: time)
         lastDelta = ProgressDelta(
@@ -147,6 +149,8 @@ final class SessionController {
             vaultBonus: status == .completed
                 ? XPRules.vaultBonus(minutes: session.focusedMinutes, breaksEarned: session.breaksEarned, breaksUsed: session.breaksUsed) : 0,
             levelBefore: before.level, levelAfter: after.level, totalXP: after.totals.xp,
+            gameXP: gameXP,
+            shields: after.ledger.shields,
             newAchievements: AchievementRules.newlyEarned(before: before.achievements, after: after.achievements),
             streak: after.streak)
         if status == .broken { SessionNotifications.cancelEnd(for: session) }

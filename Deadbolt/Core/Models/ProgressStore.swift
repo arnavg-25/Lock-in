@@ -15,25 +15,38 @@ extension Session {
 struct ProgressSnapshot: Equatable {
     var records: [SessionRecord]
     var cardScore: Int
+    var bestMatch: Int = 0
     var now: Date
 
     var totals: Totals { Totals(records) }
     var level: Level { LevelRules.level(xp: totals.xp) }
-    var streak: Int { StreakRules.current(records, now: now) }
+    var ledger: StreakRules.Ledger { StreakRules.ledger(records, now: now) }
+    var streak: Int { ledger.current }
     var longest: Int { StreakRules.longest(records) }
     var keptToday: Bool { StreakRules.keptToday(records, now: now) }
     var week: [DayTotal] { WeekRules.days(records, now: now) }
-    var achievements: [AchievementState] { AchievementRules.evaluate(records, cardScore: cardScore) }
+    var achievements: [AchievementState] {
+        AchievementRules.evaluate(records, cardScore: cardScore, bestMatch: bestMatch)
+    }
+
+    /// Card-game score total and best Match score, from the games played.
+    static func gameTotals(_ games: [BreakGame], excluding: UUID? = nil) -> (cardScore: Int, bestMatch: Int) {
+        var card = 0, match = 0
+        for g in games where g.session?.id != excluding || excluding == nil {
+            guard let kind = GameKind(rawValue: g.kindRaw) else { continue }
+            if kind.usesCards { card += g.score }
+            if kind == .match { match = max(match, g.score) }
+        }
+        return (card, match)
+    }
 
     @MainActor
     static func load(_ context: ModelContext, now: Date = .now, excluding: UUID? = nil) -> ProgressSnapshot {
         let sessions = (try? context.fetch(FetchDescriptor<Session>())) ?? []
         let records = sessions.filter { $0.id != excluding }.compactMap(\.record)
         let games = (try? context.fetch(FetchDescriptor<BreakGame>())) ?? []
-        let cardScore = games
-            .filter { ($0.session?.id != excluding) && (GameKind(rawValue: $0.kindRaw)?.usesCards ?? false) }
-            .reduce(0) { $0 + $1.score }
-        return ProgressSnapshot(records: records, cardScore: cardScore, now: now)
+        let t = gameTotals(games, excluding: excluding)
+        return ProgressSnapshot(records: records, cardScore: t.cardScore, bestMatch: t.bestMatch, now: now)
     }
 }
 
@@ -44,6 +57,8 @@ struct ProgressDelta: Equatable {
     var levelBefore: Level
     var levelAfter: Level
     var totalXP: Int
+    var gameXP: Int = 0
+    var shields: Int = 0
     var newAchievements: [Achievement]
     var streak: Int
     var leveledUp: Bool { levelAfter.number > levelBefore.number }

@@ -65,8 +65,10 @@ private struct PlateButtonBody: View {
         let shape = RoundedRectangle(cornerRadius: Theme.Radius.plate, style: .continuous)
         configuration.label
             .font(.dbButton)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .foregroundStyle(label)
             .multilineTextAlignment(.center)
+            .minimumScaleFactor(0.75)
             .padding(.horizontal, Theme.Space.l)
             .padding(.vertical, Theme.Space.m)
             .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: 56)

@@ -14,8 +14,8 @@ final class Sound {
     }
 
     static let shared = Sound()
-    /// UserDefaults key for the persisted mute toggle. Phase 4's Profile
-    /// model mirrors this into SwiftData.
+    /// UserDefaults key for the persisted mute toggle (Settings → Mute sounds).
+    /// Haptics still play when muted.
     static let mutedKey = "sound.muted"
 
     private var players: [Effect: AVAudioPlayer] = [:]

@@ -37,6 +37,11 @@ enum XPRules {
     static func vaultBonus(minutes: Int, breaksEarned: Int, breaksUsed: Int) -> Int {
         breaksEarned > 0 && breaksUsed == 0 ? minutes / 4 : 0
     }
+
+    /// Break games pay a little: half the score, at most 10. Forfeited if the session breaks.
+    static func breakGame(score: Int) -> Int {
+        min(10, max(0, score + 1) / 2)
+    }
 }
 
 struct Level: Equatable, Sendable {
@@ -66,11 +71,21 @@ enum LevelRules {
         return Level(number: n, floor: threshold(n), next: threshold(n + 1))
     }
 
-    static let titles = ["Teller", "Clerk", "Cashier", "Bookkeeper", "Auditor",
-                         "Keyholder", "Locksmith", "Vault Keeper", "Bank Manager"]
+    static let titles = ["Intern", "Clerk", "Archivist", "Librarian", "Vault Keeper", "Keymaster", "Deadbolt"]
 
+    /// Past the last title: Deadbolt II, III, IV …
     static func title(_ level: Int) -> String {
-        level - 1 < titles.count ? titles[max(0, level - 1)] : "Master of the Vault"
+        let l = max(1, level)
+        if l <= titles.count { return titles[l - 1] }
+        return "Deadbolt " + roman(l - titles.count + 1)
+    }
+
+    static func roman(_ n: Int) -> String {
+        let table: [(Int, String)] = [(1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"),
+                                      (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")]
+        var n = n, out = ""
+        for (v, s) in table { while n >= v { out += s; n -= v } }
+        return out
     }
 }
 
@@ -82,21 +97,49 @@ enum StreakRules {
         Set(records.filter(\.completed).map { calendar.startOfDay(for: $0.endedAt) })
     }
 
-    /// Consecutive days ending today, or yesterday if today has no session yet.
-    static func current(_ records: [SessionRecord], now: Date, calendar: Calendar = StudyDay.calendar) -> Int {
+    /// A shield is earned for every 7 kept days in a run (at most this many held).
+    static let maxShields = 3
+
+    struct Ledger: Equatable, Sendable {
+        var current = 0
+        var shields = 0
+        /// Missed days a shield covered.
+        var shielded: Set<Date> = []
+    }
+
+    /// Replays every day from the first kept one up to `now`. A kept day adds to
+    /// the run and every 7th earns a shield; a missed day (before today) spends a
+    /// shield if one is held, otherwise the run resets. Today can't be missed yet.
+    static func ledger(_ records: [SessionRecord], now: Date, calendar: Calendar = StudyDay.calendar) -> Ledger {
         let set = days(records, calendar: calendar)
-        var day = calendar.startOfDay(for: now)
-        if !set.contains(day) {
-            guard let y = calendar.date(byAdding: .day, value: -1, to: day), set.contains(y) else { return 0 }
-            day = y
+        let today = calendar.startOfDay(for: now)
+        guard var day = set.min(), day <= today else { return Ledger() }
+        var l = Ledger()
+        var kept = 0
+        while day <= today {
+            if set.contains(day) {
+                l.current += 1
+                kept += 1
+                if kept % 7 == 0 { l.shields = min(maxShields, l.shields + 1) }
+            } else if day < today {
+                if l.current > 0 && l.shields > 0 {
+                    l.shields -= 1
+                    l.shielded.insert(day)
+                } else {
+                    l.current = 0
+                    kept = 0
+                    l.shields = 0
+                }
+            }
+            guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+            day = next
         }
-        var count = 0
-        while set.contains(day) {
-            count += 1
-            guard let prev = calendar.date(byAdding: .day, value: -1, to: day) else { break }
-            day = prev
-        }
-        return count
+        return l
+    }
+
+    /// Kept days in the current run (shielded days hold it, they don't add to it).
+    static func current(_ records: [SessionRecord], now: Date, calendar: Calendar = StudyDay.calendar) -> Int {
+        ledger(records, now: now, calendar: calendar).current
     }
 
     static func longest(_ records: [SessionRecord], calendar: Calendar = StudyDay.calendar) -> Int {
@@ -165,35 +208,36 @@ struct Totals: Equatable, Sendable {
 // MARK: - Achievements
 
 enum Achievement: String, CaseIterable, Identifiable, Sendable {
-    case firstDeposit, absoluteVault, longHaul, threeDays, weekUnbroken,
-         tenHours, fiftyHours, nightOwl, earlyBird, backOnTheHorse, cardSharp, levelFive
+    case firstBolt, zeroBreakHour, longHaul, fiveDays, weekUnbroken,
+         tenHours, fiftyHours, nightOwl, earlyBird, backOnTheHorse, cardSharp, perfectMatch, levelFive
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .firstDeposit: "First deposit"
-        case .absoluteVault: "Absolute vault"
+        case .firstBolt: "First bolt"
+        case .zeroBreakHour: "Zero-break hour"
         case .longHaul: "Long haul"
-        case .threeDays: "Three in a row"
+        case .fiveDays: "Five-day streak"
         case .weekUnbroken: "Week unbroken"
-        case .tenHours: "Ten-hour vault"
-        case .fiftyHours: "Fifty-hour vault"
-        case .nightOwl: "Night deposit"
+        case .tenHours: "10 hours locked"
+        case .fiftyHours: "50 hours locked"
+        case .nightOwl: "Night owl"
         case .earlyBird: "Opening bell"
         case .backOnTheHorse: "Back in the vault"
         case .cardSharp: "Card sharp"
-        case .levelFive: "Auditor"
+        case .perfectMatch: "Perfect match"
+        case .levelFive: "Vault keeper"
         }
     }
 
     /// What it takes, said plainly.
     var detail: String {
         switch self {
-        case .firstDeposit: "Finish your first session."
-        case .absoluteVault: "Earn breaks and use none."
+        case .firstBolt: "Finish your first session."
+        case .zeroBreakHour: "Finish an hour or more and use none of the breaks you earned."
         case .longHaul: "Finish a session of 2 hours or more."
-        case .threeDays: "Keep a 3-day streak."
+        case .fiveDays: "Keep a 5-day streak."
         case .weekUnbroken: "Keep a 7-day streak."
         case .tenHours: "Bank 10 hours in total."
         case .fiftyHours: "Bank 50 hours in total."
@@ -201,6 +245,7 @@ enum Achievement: String, CaseIterable, Identifiable, Sendable {
         case .earlyBird: "Finish a session started before 7 am."
         case .backOnTheHorse: "Finish a session right after breaking one."
         case .cardSharp: "Score 100 in card games."
+        case .perfectMatch: "Clear two Match boards in one break."
         case .levelFive: "Reach level 5."
         }
     }
@@ -218,6 +263,7 @@ struct AchievementState: Identifiable, Equatable, Sendable {
 enum AchievementRules {
     /// Replays history oldest first, so each achievement gets the date it was first met.
     static func evaluate(_ records: [SessionRecord], cardScore: Int, cardScoreAt: Date? = nil,
+                         bestMatch: Int = 0, bestMatchAt: Date? = nil,
                          calendar: Calendar = StudyDay.calendar) -> [AchievementState] {
         var earned: [Achievement: Date] = [:]
         func mark(_ a: Achievement, _ d: Date) { if earned[a] == nil { earned[a] = d } }
@@ -230,8 +276,8 @@ enum AchievementRules {
             xp += r.xp
             if LevelRules.level(xp: xp).number >= 5 { mark(.levelFive, r.endedAt) }
             guard r.completed else { lastBroken = true; continue }
-            mark(.firstDeposit, r.endedAt)
-            if r.breaksEarned > 0 && r.breaksUsed == 0 { mark(.absoluteVault, r.endedAt) }
+            mark(.firstBolt, r.endedAt)
+            if r.minutes >= 60 && r.breaksEarned > 0 && r.breaksUsed == 0 { mark(.zeroBreakHour, r.endedAt) }
             if r.minutes >= 120 { mark(.longHaul, r.endedAt) }
             if lastBroken { mark(.backOnTheHorse, r.endedAt) }
             lastBroken = false
@@ -242,9 +288,10 @@ enum AchievementRules {
             if hour >= 22 { mark(.nightOwl, r.endedAt) }
             if hour < 7 { mark(.earlyBird, r.endedAt) }
             let streak = StreakRules.current(seen, now: r.endedAt, calendar: calendar)
-            if streak >= 3 { mark(.threeDays, r.endedAt) }
+            if streak >= 5 { mark(.fiveDays, r.endedAt) }
             if streak >= 7 { mark(.weekUnbroken, r.endedAt) }
         }
+        if bestMatch >= 2 * 4 { mark(.perfectMatch, bestMatchAt ?? records.map(\.endedAt).max() ?? .distantPast) }
         if cardScore >= 100 { mark(.cardSharp, cardScoreAt ?? records.map(\.endedAt).max() ?? .distantPast) }
 
         let longest = StreakRules.longest(records, calendar: calendar)
@@ -253,11 +300,11 @@ enum AchievementRules {
                 switch a {
                 case .tenHours: return hoursToGo(600 - minutes)
                 case .fiftyHours: return hoursToGo(3000 - minutes)
-                case .threeDays: return daysToGo(3 - longest)
+                case .fiveDays: return daysToGo(5 - longest)
                 case .weekUnbroken: return daysToGo(7 - longest)
                 case .cardSharp: return "\(max(0, 100 - cardScore)) to go"
                 case .levelFive: return "\(max(0, LevelRules.threshold(5) - xp)) XP to go"
-                case .longHaul, .firstDeposit, .absoluteVault, .nightOwl, .earlyBird, .backOnTheHorse:
+                case .longHaul, .firstBolt, .zeroBreakHour, .nightOwl, .earlyBird, .backOnTheHorse, .perfectMatch:
                     return nil
                 }
             }()

@@ -3,6 +3,8 @@ import SwiftUI
 /// Appearance, and how to get out of Guided Access.
 struct SettingsSheet: View {
     @AppStorage(AppearanceChoice.storageKey) private var appearance = AppearanceChoice.system.rawValue
+    @AppStorage(Sound.mutedKey) private var muted = false
+    @AppStorage(Onboarding.doneKey) private var onboarded = true
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -27,6 +29,18 @@ struct SettingsSheet: View {
                         .foregroundStyle(Theme.textSecondary)
                 }
 
+                Toggle(isOn: $muted) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Mute sounds")
+                            .font(.dbBodyStrong)
+                            .foregroundStyle(Theme.textPrimary)
+                        Text("The bolt clunk and flap ticks. Haptics stay on.")
+                            .font(.dbCallout)
+                            .foregroundStyle(Theme.textSecondary)
+                    }
+                }
+                .tint(Theme.verdigris)
+
                 VStack(alignment: .leading, spacing: Theme.Space.s) {
                     Text("Leaving Guided Access")
                         .font(.dbHeading)
@@ -39,6 +53,13 @@ struct SettingsSheet: View {
                     step(1, "Triple-click the side button.")
                     step(2, "Enter your Guided Access passcode.")
                     step(3, "Tap End, top left.")
+                    Button("Run the first-time setup again") {
+                        dismiss()
+                        onboarded = false
+                    }
+                    .font(.dbBodyStrong)
+                    .foregroundStyle(Theme.verdigris)
+                    .frame(minHeight: 44)
                     Text("Forgot the passcode? Force-restart the iPhone (volume up, volume down, then hold the side button). Guided Access ends, and an unfinished session counts as broken.")
                         .font(.dbCallout)
                         .foregroundStyle(Theme.textSecondary)

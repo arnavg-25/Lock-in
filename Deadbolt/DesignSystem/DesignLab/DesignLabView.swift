@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum DesignLabSection: String, CaseIterable, Identifiable {
-    case flaps, vault, cards, buttons, icons, type, palette
+    case flaps, vault, cards, buttons, icons, type, palette, juice
     var id: String { rawValue }
 
     var title: String {
@@ -13,6 +13,7 @@ enum DesignLabSection: String, CaseIterable, Identifiable {
         case .icons: "Line icons"
         case .type: "Type"
         case .palette: "Palette"
+        case .juice: "Level up and achievements"
         }
     }
 }
@@ -37,6 +38,9 @@ struct DesignLabView: View {
                     LabSection(.icons) { IconDemo() }
                     LabSection(.type) { TypeDemo() }
                     LabSection(.palette) { PaletteDemo() }
+                    LabSection(.juice) {
+                        ProgressLedger(delta: .sample, broken: false)
+                    }
                 }
                 .padding(.horizontal, Theme.Space.l)
                 .padding(.top, Theme.Space.m)
@@ -295,5 +299,14 @@ private struct PaletteDemo: View {
                 }
             }
         }
+    }
+}
+
+extension ProgressDelta {
+    /// A level-up with two achievements, for the lab.
+    static var sample: ProgressDelta {
+        ProgressDelta(xp: 56, vaultBonus: 11, levelBefore: LevelRules.level(xp: 590),
+                      levelAfter: LevelRules.level(xp: 646), totalXP: 646, gameXP: 6,
+                      newAchievements: [.zeroBreakHour, .nightOwl], streak: 6)
     }
 }

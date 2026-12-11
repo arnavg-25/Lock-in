@@ -48,5 +48,7 @@ struct RootView: View {
         }
         .environment(router)
         .preferredColorScheme((AppearanceChoice(rawValue: appearance) ?? .system).colorScheme)
+        // Scales through AX2; beyond that single words stop fitting a phone line.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }
