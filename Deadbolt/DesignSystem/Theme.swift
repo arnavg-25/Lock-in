@@ -174,4 +174,22 @@ enum AppearanceChoice: String, CaseIterable, Identifiable {
         }
     }
     static let storageKey = "appearance"
+
+    var interfaceStyle: UIUserInterfaceStyle {
+        switch self {
+        case .system: .unspecified
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+
+    /// Overrides every window, so presented sheets switch live too.
+    @MainActor
+    static func apply(_ raw: String) {
+        let style = (AppearanceChoice(rawValue: raw) ?? .system).interfaceStyle
+        for scene in UIApplication.shared.connectedScenes {
+            guard let windows = (scene as? UIWindowScene)?.windows else { continue }
+            for window in windows { window.overrideUserInterfaceStyle = style }
+        }
+    }
 }

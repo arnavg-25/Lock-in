@@ -26,7 +26,7 @@ tools/screenshots.sh home-light   # any shot + "-light" captures Light appearanc
 ```
 Regenerate assets (needs a Python venv with fontTools in `tools/.venv`):
 - `tools/make_fonts.py` cuts static font instances.
-- `tools/make_sounds.py` synthesizes the WAVs.
+- Sounds are CC0 recordings from Kenney Interface Sounds (sources in CREDITS.md).
 
 Debug-only launch args:
 - `-designLab [section]` opens the hidden Design Lab. In any build you can also long-press the "Deadbolt" wordmark on Home.

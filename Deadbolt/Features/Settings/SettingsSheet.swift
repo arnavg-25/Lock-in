@@ -29,12 +29,18 @@ struct SettingsSheet: View {
                         .foregroundStyle(Theme.textSecondary)
                 }
 
-                Toggle(isOn: $muted) {
+                Toggle(isOn: Binding(
+                    get: { !muted },
+                    set: { on in
+                        muted = !on
+                        if on { Sound.shared.play(.boltClunk) }
+                    }
+                )) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Mute sounds")
+                        Text("Sound effects")
                             .font(.dbBodyStrong)
                             .foregroundStyle(Theme.textPrimary)
-                        Text("The bolt clunk and flap ticks. Haptics stay on.")
+                        Text("The bolt latch and slip ticks. Haptics stay on either way, and the silent switch mutes them too.")
                             .font(.dbCallout)
                             .foregroundStyle(Theme.textSecondary)
                     }

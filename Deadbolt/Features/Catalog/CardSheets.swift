@@ -1,5 +1,6 @@
 import SwiftData
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Add or edit one index card: front and back written on paper.
 struct CardEditorSheet: View {
@@ -127,6 +128,10 @@ struct PasteListSheet: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @State private var text = ""
+    @State private var importingFile = false
+    @State private var scanning = false
+    @State private var reading = false
+    @State private var sourceNote: String?
     @FocusState private var focused: Bool
 
     private var result: CardImport.Result {
@@ -141,11 +146,13 @@ struct PasteListSheet: View {
                 .foregroundStyle(Theme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
 
-            Text("One card per line: term :: definition. A tab works too, so two columns from a spreadsheet paste straight in.")
+            Text("One card per line: term :: definition. A tab works too, so Quizlet and Anki exports and spreadsheet columns paste straight in.")
                 .font(.dbCallout)
                 .foregroundStyle(Theme.textSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+
+            sources
 
             ZStack(alignment: .topLeading) {
                 TextEditor(text: $text)
@@ -170,7 +177,7 @@ struct PasteListSheet: View {
             .background(ZStack { Theme.paper; PaperGrain(seed: 88) })
             .clipShape(RoundedRectangle(cornerRadius: Theme.Radius.tight))
 
-            Text(summary(r))
+            Text(reading ? "Reading the pages…" : sourceNote.map { $0 + " " + summary(r) } ?? summary(r))
                 .font(.dbCaption)
                 .foregroundStyle(Theme.textSecondary)
                 .multilineTextAlignment(.center)
@@ -192,6 +199,60 @@ struct PasteListSheet: View {
         .presentationDetents([.large])
         .presentationBackground(Theme.background)
         .onAppear { focused = true }
+        .fileImporter(isPresented: $importingFile,
+                      allowedContentTypes: [.commaSeparatedText, .tabSeparatedText, .plainText, .text]) { result in
+            guard case .success(let url) = result else { return }
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            guard let raw = (try? String(contentsOf: url, encoding: .utf8))
+                    ?? (try? String(contentsOf: url, encoding: .isoLatin1)) else {
+                sourceNote = "Couldn't read that file."
+                return
+            }
+            append(CardImport.fromFile(raw, isCSV: url.pathExtension.lowercased() == "csv"),
+                   note: "From \(url.lastPathComponent):")
+        }
+        .fullScreenCover(isPresented: $scanning) {
+            PageScanner(onLines: { lines in
+                scanning = false
+                reading = false
+                append(CardImport.fromScan(lines: lines), note: "Scanned. Check each line, then:")
+            }, onCancel: {
+                scanning = false
+                reading = false
+            })
+            .ignoresSafeArea()
+        }
+    }
+
+    /// Other ways in: a file (CSV, or a Quizlet/Anki text export) or the camera.
+    private var sources: some View {
+        HStack(spacing: Theme.Space.s) {
+            Button { importingFile = true } label: {
+                Label { Text("Import file") } icon: { IconView(icon: .drawer, size: 18) }
+            }
+            if PageScanner.isAvailable {
+                Button { scanning = true; reading = true } label: {
+                    Label { Text("Scan a page") } icon: { IconView(icon: .cards, size: 18) }
+                }
+            }
+        }
+        .font(.dbBodyStrong)
+        .foregroundStyle(Theme.verdigris)
+        .buttonStyle(.plain)
+        .labelStyle(.titleAndIcon)
+        .frame(minHeight: 44)
+    }
+
+    private func append(_ converted: String, note: String) {
+        guard !converted.isEmpty else {
+            sourceNote = "Nothing readable found."
+            return
+        }
+        let existing = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        text = existing.isEmpty ? converted : existing + "\n" + converted
+        sourceNote = note
+        Haptics.shared.press()
     }
 
     private func summary(_ r: CardImport.Result) -> String {

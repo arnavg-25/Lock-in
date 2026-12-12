@@ -51,7 +51,7 @@ If the triple-click opens a menu instead, another accessibility shortcut is also
 - **Stats:** tap "N day streak" under the Deadbolt wordmark. The chain shows the last 14 days (shield-saved days in dark green), the key shows your level, then this week's minutes, totals, and the achievements (tap a tag to see what it's for).
 
 ## Settings
-The gear on Home: appearance (**Match iPhone**, **Light** or **Dark**), mute sounds, how to leave Guided Access, and replaying the first-time setup.
+The gear on Home: appearance (**Match iPhone**, **Light** or **Dark**), sound effects on/off, how to leave Guided Access, and replaying the first-time setup.
 
 ## Accessibility
 - Text follows your iPhone's text size up to Accessibility size 2 (AX2). Past that, single words stop fitting a phone line, so the app caps there.
@@ -61,7 +61,12 @@ The gear on Home: appearance (**Match iPhone**, **Light** or **Dark**), mute sou
 ## Cards
 Tap the drawer icon on Home to open the **Card Catalog**. Each course has five Leitner boxes (New → Known). Cards you miss in a game drop back to New and come up more often; cards you know move up a box.
 - **Add card:** one at a time.
-- **Paste a list:** one card per line, `term :: definition` (a tab between them also works). Duplicates and blank lines are skipped.
+- **Paste a list:** one card per line, `term :: definition` (a tab between them also works). Duplicates and blank lines are skipped. Everything below lands in this box first, so you can fix lines before filing.
+- **From Quizlet:** open the set → ⋯ → **Export** → Copy text (keep "Tab" between term and definition, "New line" between rows) → paste.
+- **From Anki:** File → Export → *Notes in Plain Text* → AirDrop or save to Files → **Import file**.
+- **Import file:** a `.csv` (first two columns), `.tsv` or `.txt` from the Files app. Google Sheets/Excel: File → Download → CSV.
+- **Scan a page:** photograph a glossary, a textbook's key terms or your notes. Text is read on the iPhone and never uploaded. Lines like `Term - definition` or `Term: definition` become cards, and wrapped definitions are joined. Anything it can't split is left for you to edit.
+- **Why no Canvas or online decks:** Deadbolt has no network access by design, and Canvas has no flashcards to pull. Download course files or slides from Canvas and scan or paste the key-terms pages instead.
 - A sample course, "Sample: Cell Biology" (12 cards), is filed on first launch so the games work right away. Delete it from the catalog's ⋯ menu.
 
 ### Trade-offs of the free build
@@ -76,7 +81,7 @@ Tap the drawer icon on Home to open the **Card Catalog**. Each course has five L
 - **Forgot the Guided Access passcode:** hold side + volume to force-restart the phone. That session counts as broken.
 - **The session shows as broken but I didn't leave:** a broken session means Guided Access ended before the timer did. That includes an iOS crash or restart, or the phone dying. There's no appeal. Start another.
 - **Lock in doesn't start the timer:** the timer starts only when Guided Access actually begins. Check that the side-button triple-click shows the Guided Access screen and that you tapped **Start**.
-- **No sound:** check the ring/silent switch and the mute toggle in Settings.
+- **No sound:** check the ring/silent switch and **Sound effects** in Settings.
 - **App won't open after a week:** it expired. See *Every 7 days: reinstall*.
 - **Build fails with a signing error:** set your team (step 2 above). If `Config/Local.xcconfig` exists, check that `DEVELOPMENT_TEAM` has your 10-character Team ID.
 

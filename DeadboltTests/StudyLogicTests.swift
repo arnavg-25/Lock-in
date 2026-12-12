@@ -131,3 +131,37 @@ struct GameRulesTests {
         #expect(BreakScore.summary(kind: .ledger, score: 6) == "6 sums right")
     }
 }
+
+struct CardSourceTests {
+    @Test func csvHonoursQuotesAndTakesTwoColumns() {
+        let csv = "term,definition\r\n\"Krebs cycle\",\"Makes NADH, FADH2 and \"\"ATP\"\"\"\nOsmosis,Water moves,extra\n"
+        let lines = CardImport.fromCSV(csv).components(separatedBy: "\n")
+        #expect(lines == ["term :: definition",
+                          "Krebs cycle :: Makes NADH, FADH2 and \"ATP\"",
+                          "Osmosis :: Water moves"])
+    }
+
+    @Test func ankiHeaderLinesAreDropped() {
+        let text = "#separator:tab\n#html:false\nMitosis\tCell division\n"
+        #expect(CardImport.fromFile(text, isCSV: false) == "Mitosis\tCell division")
+        #expect(CardImport.parse(CardImport.fromFile(text, isCSV: false)).cards.count == 1)
+    }
+
+    @Test func scanJoinsWrappedDefinitionsAndSplitsOnDashes() {
+        let lines = ["Glossary",
+                     "Mitosis - division of a cell into",
+                     "two identical daughter cells",
+                     "ATP: the cell's energy currency",
+                     "Ribosome – makes proteins"]
+        let out = CardImport.fromScan(lines: lines)
+        let r = CardImport.parse(out)
+        #expect(r.cards.map(\.front) == ["Mitosis", "ATP", "Ribosome"])
+        #expect(r.cards[0].back == "division of a cell into two identical daughter cells")
+        #expect(r.rejected.map(\.text) == ["Glossary"])
+    }
+
+    @Test func scanIgnoresSentencesWithColons() {
+        let line = "Remember that in every one of these experiments the result was: negative"
+        #expect(CardImport.parse(CardImport.fromScan(lines: [line])).cards.isEmpty)
+    }
+}

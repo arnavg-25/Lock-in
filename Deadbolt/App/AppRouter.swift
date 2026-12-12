@@ -47,7 +47,10 @@ struct RootView: View {
                 }
         }
         .environment(router)
-        .preferredColorScheme((AppearanceChoice(rawValue: appearance) ?? .system).colorScheme)
+        // Set on the window, not with .preferredColorScheme: an open sheet
+        // (Settings) keeps its old scheme until it's dismissed otherwise.
+        .onAppear { AppearanceChoice.apply(appearance) }
+        .onChange(of: appearance) { _, new in AppearanceChoice.apply(new) }
         // Scales through AX2; beyond that single words stop fitting a phone line.
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }

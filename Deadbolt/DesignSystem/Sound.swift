@@ -1,7 +1,7 @@
 import AVFoundation
 import SwiftUI
 
-/// Short UI sound effects, all synthesized by tools/make_sounds.py.
+/// Short UI sound effects: CC0 recordings from Kenney's Interface Sounds (see CREDITS.md).
 ///
 /// Uses the `.ambient` session: respects the ring/silent switch and never
 /// interrupts the user's music. The mute toggle is persisted.

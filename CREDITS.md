@@ -11,4 +11,10 @@ Deadbolt ships Zilla Slab (Bold, SemiBold) as published, and static instances of
 | JetBrains Mono | The JetBrains Mono Project Authors | github.com/JetBrains/JetBrainsMono |
 
 ## Sounds
-`bolt-clunk.wav`, `unbolt.wav` and `flap-tick.wav` were synthesized from scratch by `tools/make_sounds.py`. No samples or third-party audio are used.
+From Kenney's **Interface Sounds** pack (kenney.nl), released as CC0 (public domain). The license is in `Deadbolt/Resources/Sounds/Kenney-InterfaceSounds-CC0.txt`. Files were converted to mono 44.1 kHz and loudness-matched with ffmpeg.
+
+| App file | Source |
+|---|---|
+| `bolt-clunk.wav` | `switch_003.wav` |
+| `unbolt.wav` | `switch_002.wav` |
+| `flap-tick.wav` | `click_003.wav` |
